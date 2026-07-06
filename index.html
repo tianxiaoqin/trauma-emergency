@@ -1,0 +1,3624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>智救在身边 — 创伤急救小程序原型</title>
+<style>
+/* ===== Reset & Variables ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --color-bg: #F0F4F8;
+  --color-surface: rgba(255,255,255,0.72);
+  --color-surface-solid: #FFFFFF;
+  --color-surface-active: rgba(255,255,255,0.88);
+  --color-primary: #E04040;
+  --color-primary-hover: #C62828;
+  --color-primary-light: rgba(224,64,64,0.08);
+  --color-secondary: #3B82F6;
+  --color-secondary-light: rgba(59,130,246,0.08);
+  --color-success: #10B981;
+  --color-success-light: rgba(16,185,129,0.08);
+  --color-warning: #F59E0B;
+  --color-warning-light: rgba(245,158,11,0.08);
+  --color-text-primary: #1E293B;
+  --color-text-secondary: #64748B;
+  --color-text-tertiary: #94A3B8;
+  --color-text-inverse: #FFFFFF;
+  --color-border: rgba(0,0,0,0.06);
+  --color-border-light: rgba(0,0,0,0.04);
+  --color-divider: rgba(0,0,0,0.03);
+  --radius-sm: 10px; --radius: 14px; --radius-lg: 18px; --radius-full: 100px;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.05);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.06);
+  --blur-glass: blur(20px) saturate(180%);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--color-text-primary);
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ===== Phone Frame ===== */
+.phone-frame {
+  width: 375px; height: 812px;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.1), 0 0 0 5px rgba(30,41,59,0.5), 0 20px 60px rgba(0,0,0,0.4);
+}
+
+/* ===== Glass Surface ===== */
+.glass {
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border: 1px solid rgba(255,255,255,0.8);
+}
+
+/* ===== Page Container ===== */
+.page { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+.page.active { display: flex; }
+
+/* ===== Status Bar (Simulated) ===== */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px 6px; font-size: 12px; font-weight: 600;
+  background: transparent; color: var(--color-text-secondary);
+}
+
+/* ===== Page Header ===== */
+.page-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 4px 16px 10px;
+}
+.page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.page-subtitle { display: block; font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03); font-size: 16px; position: relative; border: 1px solid rgba(255,255,255,0.5);
+}
+.icon-btn:active { transform: scale(0.92); }
+.badge {
+  position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px;
+  border-radius: 8px; background: var(--color-primary); color: #fff;
+  font-size: 9px; font-weight: 600; display: flex; align-items: center;
+  justify-content: center; padding: 0 4px; border: 2px solid var(--color-surface);
+}
+
+/* ===== Scroll Area ===== */
+.scroll-area { flex: 1; overflow-y: auto; padding: 0 12px 100px; -webkit-overflow-scrolling: touch; }
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ===== Emergency Entries — SOS + 听障人士 双入口 ===== */
+.emergency-entries {
+  display: flex; gap: 10px; padding: 10px 4px 0;
+  align-items: stretch;
+}
+.emergency-entry {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 22px 8px 16px; border-radius: 20px; cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1); text-align: center;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.emergency-entry:active { transform: scale(0.96); }
+.emergency-entry--sos {
+  background: linear-gradient(180deg, rgba(255,240,240,0.7) 0%, rgba(255,255,255,0.5) 100%);
+}
+.emergency-entry--hearing {
+  background: linear-gradient(180deg, rgba(240,245,255,0.7) 0%, rgba(255,255,255,0.5) 100%);
+}
+.emergency-entry__title {
+  font-size: 14px; font-weight: 700; margin-top: 12px;
+  color: var(--color-text-primary); letter-spacing: -0.2px;
+}
+.emergency-entry__desc {
+  font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px;
+}
+
+/* SOS circle */
+.emergency-entry .sos-ring {
+  width: 96px; height: 96px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center;
+  animation: sosPulse 2.8s infinite;
+}
+.emergency-entry .sos-button {
+  width: 82px; height: 82px; border-radius: 50%;
+  background: linear-gradient(145deg, #FF5252 0%, #E04040 40%, #C62828 100%);
+  box-shadow: 0 0 0 6px rgba(224,64,64,0.06), 0 8px 24px rgba(224,64,64,0.18);
+  color: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border: none;
+}
+.emergency-entry .sos-button__text { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.emergency-entry .sos-button__label { font-size: 10px; font-weight: 600; letter-spacing: 2px; opacity: 0.9; }
+
+/* Hearing circle */
+.emergency-entry .hearing-ring {
+  width: 96px; height: 96px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center;
+  animation: hearingPulse 2.8s infinite;
+}
+.emergency-entry .hearing-button {
+  width: 82px; height: 82px; border-radius: 50%;
+  background: linear-gradient(145deg, #60A5FA 0%, #3B82F6 40%, #1D4ED8 100%);
+  box-shadow: 0 0 0 6px rgba(59,130,246,0.05), 0 8px 24px rgba(59,130,246,0.15);
+  color: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border: none;
+}
+.emergency-entry .hearing-button__icon { font-size: 28px; }
+.emergency-entry .hearing-button__label { font-size: 10px; font-weight: 600; letter-spacing: 1px; opacity: 0.9; }
+@keyframes hearingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.06); }
+  50% { box-shadow: 0 0 0 14px rgba(59,130,246,0); }
+}
+@keyframes sosPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224,64,64,0.06); }
+  50% { box-shadow: 0 0 0 14px rgba(224,64,64,0); }
+}
+
+/* ===== SOS Hint (通用) ===== */
+.sos-hint { margin-top: 8px; text-align: center; font-size: 11px; color: var(--color-text-secondary); padding: 0 8px; }
+.sos-hint__sub { display: block; color: var(--color-text-tertiary); margin-top: 2px; }
+
+/* ===== Section Title ===== */
+.section-title {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0 8px; font-size: 16px; font-weight: 700;
+  color: var(--color-text-primary); letter-spacing: -0.3px;
+}
+.section-title__sub { font-size: 11px; font-weight: 400; color: var(--color-text-tertiary); }
+
+/* ===== Quick Actions ===== */
+.qa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0; }
+.qa-item {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 6px; border-radius: var(--radius);
+  font-size: 11px; font-weight: 500; cursor: pointer; border: none;
+  color: var(--color-text-primary); text-align: center;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+  transition: all 0.2s ease;
+}
+.qa-item:active { transform: scale(0.94); background: rgba(255,255,255,0.75); }
+.qa-item__icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.qa-item__icon--red { background: rgba(224,64,64,0.08); }
+.qa-item__icon--blue { background: rgba(59,130,246,0.08); }
+.qa-item__icon--green { background: rgba(16,185,129,0.08); }
+.qa-item__icon--orange { background: rgba(245,158,11,0.08); }
+
+/* ===== Rescue Modes (V4) - Now in SOS Panel ===== */
+
+/* ===== SOS Panel Overlay ===== */
+.sos-panel-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.45); display: none;
+  align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.sos-panel-overlay.show { display: flex; }
+.sos-panel {
+  width: 375px; max-height: 90vh;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-radius: 20px 20px 0 0;
+  overflow-y: auto; display: flex; flex-direction: column;
+  animation: sosSlideUp 0.3s ease-out;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.1);
+}
+@keyframes sosSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sos-panel__handle { display: flex; justify-content: center; padding: 10px 0 4px; }
+.sos-panel__handle-bar { width: 36px; height: 4px; border-radius: 2px; background: #DADCE0; }
+.sos-panel__title { font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+.sos-panel__subtitle { font-size: 12px; color: var(--color-text-secondary); text-align: center; margin-bottom: 16px; }
+
+/* SOS Mode Cards */
+.sos-panel__modes { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 24px; }
+.sos-mode-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px; border-radius: 14px; cursor: pointer;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.5);
+  transition: all 0.2s ease;
+}
+.sos-mode-card:active { transform: scale(0.98); border-color: rgba(224,64,64,0.3); background: rgba(255,255,255,0.8); }
+.sos-mode-card__icon {
+  width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.sos-mode-card__info { flex: 1; min-width: 0; }
+.sos-mode-card__name { font-size: 15px; font-weight: 700; }
+.sos-mode-card__desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.sos-mode-card__arrow { font-size: 20px; color: var(--color-text-tertiary); flex-shrink: 0; }
+
+/* SOS Step 2: Location */
+.sos-back-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--color-bg);
+  font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sos-location-card {
+  margin: 12px 16px; border-radius: 16px; overflow: hidden;
+  background: var(--color-bg); border: 1px solid var(--color-border-light);
+}
+.sos-location-card__map {
+  height: 120px; background: #E8EDF2; position: relative; overflow: hidden;
+}
+.sos-location-card__grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.sos-location-card__pin {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--color-primary); z-index: 2;
+  box-shadow: 0 0 0 6px rgba(214,48,49,0.15);
+}
+.sos-location-card__pulse {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--color-primary); z-index: 1;
+  animation: sosLocPulse 2s infinite;
+}
+@keyframes sosLocPulse {
+  0% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+  100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+}
+.sos-location-card__info { padding: 12px 14px 4px; }
+.sos-location-card__address { font-size: 13px; font-weight: 600; }
+.sos-location-card__meta { font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px; }
+.sos-location-card__refresh {
+  display: block; margin: 4px 14px 12px; padding: 6px 12px; border-radius: 8px;
+  font-size: 11px; border: 1px solid var(--color-border); background: #fff;
+  cursor: pointer; font-family: inherit; color: var(--color-text-secondary);
+}
+.sos-addr-edit { padding: 0 16px; margin-bottom: 16px; }
+.sos-addr-input {
+  width: 100%; height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1.5px solid var(--color-border-light); font-size: 13px;
+  background: var(--color-surface); font-family: inherit; outline: none;
+}
+.sos-addr-input:focus { border-color: var(--color-primary); }
+.sos-confirm-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0 16px 8px; width: calc(100% - 32px); height: 50px;
+  border-radius: 14px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #DC2626, #B91C1C);
+  color: #fff; font-size: 17px; font-weight: 700; font-family: inherit;
+  box-shadow: 0 4px 16px rgba(220,38,38,0.3);
+  transition: all 0.2s ease;
+}
+.sos-confirm-btn:active { transform: scale(0.97); opacity: 0.9; }
+.sos-confirm-hint {
+  text-align: center; font-size: 10px; color: var(--color-text-tertiary);
+  padding: 0 16px 24px;
+}
+.rescue-card__title { font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
+.rescue-card__desc { font-size: 10px; color: var(--color-text-secondary); line-height: 1.3; }
+
+/* ===== Hearing-Impaired Entry Card ===== */
+.hearing-card {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 10px; padding: 14px;
+  background: linear-gradient(135deg, #EFF6FF 0%, #F0F4FF 100%);
+  border-radius: 14px; border: 1.5px solid #BFDBFE;
+  cursor: pointer; transition: all 0.2s ease;
+  position: relative; overflow: hidden;
+}
+.hearing-card::after {
+  content: ''; position: absolute; right: -20px; top: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(37,99,235,0.04); pointer-events: none;
+}
+.hearing-card:active { transform: scale(0.98); background: #E8F0FE; }
+.hearing-card__icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; box-shadow: 0 4px 10px rgba(37,99,235,0.2);
+}
+.hearing-card__info { flex: 1; min-width: 0; }
+.hearing-card__title {
+  font-size: 14px; font-weight: 700; color: #1E3A5F;
+  display: flex; align-items: center; gap: 6px;
+}
+.hearing-card__badge {
+  display: inline-block; padding: 1px 7px; border-radius: 8px;
+  background: #DBEAFE; color: #2563EB; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.hearing-card__desc {
+  font-size: 11px; color: #64748B; margin-top: 3px; line-height: 1.4;
+}
+.hearing-card__arrow {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: #2563EB; color: #fff; font-size: 16px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(37,99,235,0.25);
+}
+.sms-landing {
+  display: flex; flex-direction: column; padding: 32px 20px 24px;
+  height: 100%; overflow-y: auto; background: #fff;
+}
+.sms-landing__header { text-align: center; margin-bottom: 20px; }
+.sms-landing__logo {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: linear-gradient(135deg, #DC2626, #EA580C);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: #fff; margin: 0 auto 12px;
+}
+.sms-landing__title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.sms-landing__subtitle { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+
+.sms-landing__auth {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
+  background: #ECFDF5; border: 1px solid #A7F3D0;
+}
+.sms-landing__auth-icon {
+  width: 24px; height: 24px; border-radius: 50%; background: #059669;
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.sms-landing__auth-title { font-size: 13px; font-weight: 600; color: #065F46; }
+.sms-landing__auth-desc { font-size: 11px; color: #059669; }
+
+.sms-landing__card {
+  background: linear-gradient(135deg, #FFF5F5 0%, #FEF2F2 100%);
+  border-radius: 16px; padding: 20px; margin-bottom: 20px;
+  border: 1px solid #FECACA; text-align: center;
+}
+.sms-landing__card-badge {
+  display: inline-block; padding: 4px 12px; border-radius: 10px;
+  background: var(--color-primary); color: #fff; font-size: 11px; font-weight: 600;
+  margin-bottom: 10px;
+}
+.sms-landing__org { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.sms-landing__meta { display: flex; justify-content: center; gap: 16px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; }
+.sms-landing__eta-num { font-size: 40px; font-weight: 800; color: var(--color-primary); line-height: 1; }
+.sms-landing__eta-unit { font-size: 13px; color: var(--color-primary); font-weight: 600; }
+
+.sms-landing__actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.sms-landing__btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 14px; border-radius: 14px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  transition: all 0.2s ease; text-align: center;
+}
+.sms-landing__btn:active { transform: scale(0.97); }
+.sms-landing__btn--primary {
+  background: var(--color-primary); color: #fff;
+  box-shadow: 0 4px 14px rgba(220,38,38,0.25);
+}
+.sms-landing__btn--primary small { font-size: 10px; font-weight: 400; opacity: 0.85; }
+.sms-landing__btn--secondary {
+  background: var(--color-bg); color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+}
+.sms-landing__btn--secondary small { font-size: 10px; font-weight: 400; color: var(--color-text-tertiary); }
+.sms-landing__footer { text-align: center; font-size: 11px; color: var(--color-text-tertiary); margin-top: auto; padding-top: 10px; }
+
+/* ===== Rescuing Page (V4) ===== */
+.rescuing-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; margin: 0 12px 12px;
+  background: #FFF5F5; border-radius: 14px; border: 1px solid #FECACA;
+}
+.rescuing-banner__pulse {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--color-primary);
+  animation: sosLocPulse 1.6s infinite; flex-shrink: 0;
+}
+.rescuing-banner__text strong { display: block; font-size: 13px; color: var(--color-primary); }
+.rescuing-banner__text span { font-size: 11px; color: var(--color-text-secondary); }
+
+.rescuing-map { margin: 0 12px 12px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.rescuing-map__inner {
+  height: 160px; background: #E8EDF2; position: relative; overflow: hidden;
+}
+.rescuing-map__grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(0,0,0,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,0,0,0.03) 1px,transparent 1px);
+  background-size: 32px 32px;
+}
+.rescuing-map__pin { position: absolute; font-size: 20px; z-index: 2; }
+.rescuing-map__pin--user { bottom: 25%; left: 25%; }
+.rescuing-map__pin--amb { bottom: 45%; left: 60%; }
+.rescuing-map__route {
+  position: absolute; bottom: 28%; left: 28%; width: 34%; height: 3px;
+  background: var(--color-primary); z-index: 1; transform: rotate(-25deg);
+  transform-origin: left center; opacity: 0.4;
+}
+.rescuing-map__route::after {
+  content: ''; position: absolute; right: -6px; top: -5px;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--color-primary); background: #fff;
+}
+.rescuing-map__info {
+  display: flex; align-items: baseline; gap: 8px; padding: 12px 16px;
+  background: var(--color-surface);
+}
+.rescuing-map__eta-num { font-size: 36px; font-weight: 800; color: var(--color-primary); line-height: 1; }
+.rescuing-map__eta-unit { font-size: 14px; font-weight: 600; color: var(--color-primary); }
+
+.rescuing-card {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px; padding: 14px 16px;
+  margin: 0 12px 10px; border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.rescuing-card__header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.rescuing-card__icon { font-size: 28px; flex-shrink: 0; }
+.rescuing-card__name { font-size: 14px; font-weight: 700; }
+.rescuing-card__meta { font-size: 11px; color: var(--color-text-secondary); }
+.rescuing-card__row { font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; }
+
+.rescuing-actions { padding: 0 12px; margin-bottom: 10px; }
+.rescuing-action-btn {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 16px; border-radius: 14px; border: none; cursor: pointer;
+  background: var(--color-secondary-light); font-family: inherit;
+  transition: all 0.2s ease; text-align: left;
+}
+.rescuing-action-btn:active { transform: scale(0.98); }
+.rescuing-action-btn__icon { font-size: 32px; flex-shrink: 0; }
+.rescuing-action-btn__title { font-size: 14px; font-weight: 700; color: var(--color-secondary); }
+.rescuing-action-btn__desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.rescuing-action-btn__badge {
+  margin-left: auto; padding: 3px 10px; border-radius: 10px;
+  background: var(--color-primary); color: #fff; font-size: 10px; font-weight: 600;
+}
+
+.rescuing-tips {
+  margin: 0 12px; padding: 14px 16px;
+  background: #FFFBEB; border-radius: 14px; border: 1px solid #FDE68A;
+}
+.rescuing-tips__title { font-size: 12px; font-weight: 700; color: #92400E; margin-bottom: 6px; }
+.rescuing-tips__item { font-size: 11px; color: #92400E; opacity: 0.85; line-height: 1.7; }
+
+/* ===== Incoming Call Overlay (V4 — 醒目的全屏通知) ===== */
+.call-overlay {
+  position: fixed; inset: 0; z-index: 600; display: none;
+  align-items: center; justify-content: center;
+}
+.call-overlay.show { display: flex; }
+.call-overlay__bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #0F172A 0%, #1E293B 40%, #312E81 100%);
+}
+.call-overlay__bg::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(37,99,235,0.15) 0%, transparent 70%);
+}
+.call-overlay__pulse-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 200px; height: 200px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.08);
+  animation: callRingPulse 2s ease-out infinite;
+}
+.call-overlay__pulse-ring:nth-child(2) { animation-delay: 0.6s; }
+.call-overlay__pulse-ring:nth-child(3) { animation-delay: 1.2s; }
+@keyframes callRingPulse {
+  0% { width: 100px; height: 100px; opacity: 0.5; }
+  100% { width: 350px; height: 350px; opacity: 0; }
+}
+.call-overlay__content {
+  position: relative; z-index: 1; text-align: center; color: #fff;
+  animation: callBounce 0.5s ease-out;
+}
+@keyframes callBounce {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.call-overlay__badge {
+  display: inline-block; padding: 4px 14px; border-radius: 12px;
+  background: rgba(220,38,38,0.3); color: #FCA5A5;
+  font-size: 11px; font-weight: 700; margin-bottom: 16px;
+  animation: callBadgeBlink 1.2s ease-in-out infinite;
+}
+@keyframes callBadgeBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.call-overlay__avatar {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px; margin: 0 auto 16px;
+  box-shadow: 0 0 40px rgba(37,99,235,0.2);
+}
+.call-overlay__name { font-size: 24px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.02em; }
+.call-overlay__org { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 2px; }
+.call-overlay__type {
+  font-size: 15px; color: #60A5FA; margin-bottom: 36px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.call-overlay__type::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; animation: callBadgeBlink 0.8s ease-in-out infinite; }
+.call-overlay__actions { display: flex; gap: 28px; justify-content: center; align-items: center; }
+.call-overlay__btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: none; cursor: pointer; font-family: inherit; color: #fff;
+  transition: all 0.2s ease;
+}
+.call-overlay__btn:active { transform: scale(0.9); }
+.call-overlay__btn-icon {
+  width: 68px; height: 68px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 28px;
+}
+.call-overlay__btn--decline .call-overlay__btn-icon { background: #DC2626; }
+.call-overlay__btn--accept .call-overlay__btn-icon { background: #16A34A; width: 80px; height: 80px; font-size: 34px; box-shadow: 0 0 30px rgba(22,163,74,0.4); }
+.call-overlay__btn-label { font-size: 11px; opacity: 0.6; }
+
+/* ===== Active Call Page ===== */
+.call-active {
+  display: flex; flex-direction: column; height: 100%;
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%); color: #fff;
+  padding: 40px 20px 20px; text-align: center;
+}
+.call-active__header { margin-bottom: 24px; }
+.call-active__timer { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.call-active__status { display: block; font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+.call-active__avatar {
+  width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center; font-size: 36px;
+  margin: 0 auto 12px;
+}
+.call-active__name { font-size: 18px; font-weight: 700; }
+.call-active__org { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+.call-active__video {
+  display: flex; gap: 10px; margin-bottom: 24px; flex: 1;
+}
+.call-active__main {
+  flex: 1; border-radius: 16px; background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: rgba(255,255,255,0.3);
+}
+.call-active__pip {
+  width: 90px; border-radius: 12px; background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: rgba(255,255,255,0.3);
+}
+.call-active__actions { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+.call-active__btn {
+  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 20px; background: rgba(255,255,255,0.12); color: #fff;
+  transition: all 0.2s ease;
+}
+.call-active__btn:active { transform: scale(0.9); }
+.call-active__btn--end { background: #DC2626; width: 60px; height: 60px; }
+.call-active__tip { font-size: 10px; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+.call-active__back-chat {
+  padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.1);
+  border: none; color: #fff; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+
+/* ===== Family Profile ===== */
+.family-card {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  border-radius: var(--radius);
+  padding: 12px; margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+  cursor: pointer;
+}
+.family-card__avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.family-card__info { flex: 1; min-width: 0; }
+.family-card__name { font-size: 14px; font-weight: 600; }
+.family-card__meta { font-size: 11px; color: var(--color-text-secondary); }
+.family-card__rescue {
+  padding: 6px 14px; border-radius: var(--radius-full);
+  background: var(--color-primary); color: #fff; font-size: 11px;
+  font-weight: 600; cursor: pointer; border: none; white-space: nowrap;
+}
+.family-card__rescue:active { opacity: 0.8; }
+
+/* ===== Feedback Form ===== */
+.feedback-form { padding: 16px; }
+.feedback-type-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.feedback-type-chip {
+  padding: 8px 14px; border-radius: var(--radius-full); font-size: 12px;
+  border: 1px solid var(--color-border); background: var(--color-surface);
+  cursor: pointer; font-family: inherit; transition: all 0.2s;
+}
+.feedback-type-chip.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+/* ===== Modern Form Components ===== */
+.form-card {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  border-radius: var(--radius-lg);
+  padding: 16px; margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.form-card__header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.form-card__icon {
+  width: 32px; height: 32px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+}
+.form-card__title { font-size: 13px; font-weight: 700; }
+.form-card__badge {
+  margin-left: auto; font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  background: var(--color-divider); color: var(--color-text-tertiary); font-weight: 500;
+}
+.form-row { margin-bottom: 12px; }
+.form-row:last-child { margin-bottom: 0; }
+.form-row.two-col { display: flex; gap: 10px; }
+.form-col { flex: 1; min-width: 0; }
+
+/* Modern Chip Select */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 8px 14px; border-radius: 22px; font-size: 12px; font-weight: 500;
+  border: 1px solid rgba(0,0,0,0.06); background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer; font-family: inherit; transition: all 0.2s ease;
+  color: var(--color-text-secondary); white-space: nowrap;
+}
+.chip:hover { border-color: rgba(224,64,64,0.3); color: var(--color-primary); background: rgba(255,255,255,0.8); }
+.chip.active {
+  background: linear-gradient(135deg, #E04040, #D63031);
+  color: #fff; border-color: transparent;
+  font-weight: 600; box-shadow: 0 2px 8px rgba(224,64,64,0.2);
+}
+
+/* Modern Input */
+.input-field--modern {
+  height: 44px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.06);
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 13px; padding: 0 14px;
+  transition: all 0.2s ease;
+}
+.input-field--modern:focus {
+  border-color: rgba(59,130,246,0.4); background: rgba(255,255,255,0.8);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.06);
+}
+
+/* Step Indicator */
+.rescue-steps {
+  display: flex; align-items: center; justify-content: center; gap: 0;
+  padding: 12px 20px; margin-bottom: 14px;
+}
+.rescue-step {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--color-text-tertiary); font-weight: 500;
+}
+.rescue-step.done { color: var(--color-success); }
+.rescue-step.current { color: var(--color-primary); font-weight: 700; }
+.rescue-step__dot {
+  width: 22px; height: 22px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+  background: var(--color-divider); color: var(--color-text-tertiary);
+}
+.rescue-step.done .rescue-step__dot { background: var(--color-success); color: #fff; }
+.rescue-step.current .rescue-step__dot { background: var(--color-primary); color: #fff; }
+.rescue-step__line {
+  width: 32px; height: 2px; background: var(--color-divider); margin: 0 6px;
+  border-radius: 1px;
+}
+
+/* Location Preview */
+.location-preview { display: flex; align-items: center; gap: 12px; }
+.location-preview__map {
+  width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0;
+  background: #E8EDF2; position: relative; overflow: hidden;
+}
+.location-preview__pin {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.18);
+}
+.location-preview__text { font-size: 12px; }
+.location-preview__text span { display: block; font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px; }
+
+/* Form Hint */
+.form-hint {
+  margin-top: 8px; font-size: 10px; color: var(--color-text-tertiary);
+  text-align: center; padding-bottom: 20px;
+}
+
+/* ===== Alert Banner ===== */
+.alert-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--color-warning-light); border-radius: 8px;
+  padding: 12px; margin: 8px 0 12px; border: 1px solid rgba(230,126,34,0.15);
+}
+.alert-banner__icon { font-size: 18px; }
+.alert-banner__content { flex: 1; min-width: 0; }
+.alert-banner__title { display: block; font-size: 12px; font-weight: 600; }
+.alert-banner__desc { display: block; font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.alert-banner__close { font-size: 16px; color: var(--color-text-tertiary); cursor: pointer; background: none; border: none; padding: 2px; }
+
+/* ===== Location Status ===== */
+.location-status {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  border-radius: var(--radius);
+  padding: 12px; margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02); cursor: pointer;
+}
+.location-status__left { display: flex; align-items: center; gap: 10px; }
+.location-status__icon { font-size: 22px; }
+.location-status__title { display: block; font-size: 14px; font-weight: 600; }
+.location-status__desc { display: block; font-size: 11px; color: var(--color-text-tertiary); }
+
+/* Toggle Switch */
+.toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+.toggle input { display: none; }
+.toggle__slider {
+  position: absolute; inset: 0; background: #ccc; border-radius: 12px; transition: 0.2s;
+}
+.toggle__slider::before {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: 0.2s;
+}
+.toggle input:checked + .toggle__slider { background: var(--color-primary); }
+.toggle input:checked + .toggle__slider::before { transform: translateX(20px); }
+
+/* ===== Mini Map ===== */
+.mini-map { margin-bottom: 4px; cursor: pointer; padding: 0 4px; }
+.mini-map__inner {
+  width: 100%; height: 160px; border-radius: var(--radius-lg);
+  background: #E2E8F0; position: relative; overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.mini-map__grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(100,116,139,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100,116,139,0.06) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.mini-map__pin {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  box-shadow: 0 0 0 4px currentColor; z-index: 2;
+}
+.mini-map__pin--user {
+  background: var(--color-primary);
+  color: rgba(224,64,64,0.15);
+  left: 28%; top: 38%;
+  box-shadow: 0 0 0 6px rgba(224,64,64,0.12);
+  animation: pinPulse 2s infinite;
+}
+.mini-map__pin--org {
+  background: var(--color-secondary);
+  color: rgba(59,130,246,0.15);
+  left: 55%; top: 48%;
+  box-shadow: 0 0 0 6px rgba(59,130,246,0.12);
+}
+@keyframes pinPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(224,64,64,0.12); }
+  50% { box-shadow: 0 0 0 10px rgba(224,64,64,0); }
+}
+.mini-map__info {
+  position: absolute; bottom: 8px; left: 8px; right: 8px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-radius: 12px; padding: 10px 14px; color: var(--color-text-primary);
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+}
+.mini-map__info-title { display: block; font-size: 12px; font-weight: 700; }
+.mini-map__info-desc { display: block; font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.mini-map__info-eta { display: block; font-size: 10px; color: var(--color-text-tertiary); margin-top: 1px; }
+
+/* ===== Org Cards ===== */
+.card {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-radius: var(--radius);
+  padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.02); margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.5); cursor: pointer; transition: all 0.2s ease;
+}
+.card:active { transform: scale(0.98); background: rgba(255,255,255,0.7); }
+.org-card { display: flex; align-items: flex-start; gap: 10px; }
+.org-card__avatar {
+  width: 40px; height: 40px; border-radius: 8px; background: var(--color-secondary-light);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 18px; font-weight: 700; color: var(--color-secondary);
+}
+.org-card__info { flex: 1; min-width: 0; }
+.org-card__name { font-size: 14px; font-weight: 600; }
+.org-card__meta { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; }
+.org-card__tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.tag {
+  display: inline-flex; align-items: center; padding: 3px 8px;
+  border-radius: var(--radius-full); font-size: 10px; font-weight: 500;
+}
+.tag--red { background: rgba(224,64,64,0.08); color: #D63031; }
+.tag--blue { background: rgba(59,130,246,0.08); color: #2563EB; }
+.tag--green { background: rgba(16,185,129,0.08); color: #059669; }
+.tag--orange { background: rgba(245,158,11,0.08); color: #D97706; }
+.org-card__distance { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; font-weight: 600; }
+.org-card__phone-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 8px; padding: 8px 10px;
+  background: rgba(16,185,129,0.06); border-radius: 8px;
+  cursor: pointer; transition: all 0.15s ease;
+  border: 1px solid rgba(16,185,129,0.12);
+}
+.org-card__phone-row:active { background: rgba(16,185,129,0.12); transform: scale(0.98); }
+.org-card__phone-icon { font-size: 14px; flex-shrink: 0; }
+.org-card__phone-label { font-size: 11px; color: #059669; font-weight: 600; flex: 1; }
+.org-card__phone-num { font-size: 13px; font-weight: 700; color: #059669; letter-spacing: 0.3px; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 16px; gap: 8px;
+}
+.empty-state__icon { font-size: 44px; }
+.empty-state__text { font-size: 12px; color: var(--color-text-tertiary); text-align: center; }
+
+/* ===== Loading ===== */
+.loading-more { display: flex; align-items: center; justify-content: center; padding: 24px; gap: 4px; }
+.loading-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-tertiary);
+  animation: loadingBounce 1.4s ease-in-out infinite both;
+}
+.loading-dot:nth-child(1) { animation-delay: -0.32s; }
+.loading-dot:nth-child(2) { animation-delay: -0.16s; }
+@keyframes loadingBounce {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ===== Tab Bar ===== */
+.tab-bar {
+  display: flex;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid rgba(0,0,0,0.04);
+  padding-bottom: env(safe-area-inset-bottom, 0); flex-shrink: 0;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6px 0; cursor: pointer; border: none; background: none; gap: 2px;
+  font-size: 10px; color: #9AA0A6; transition: color 0.2s;
+}
+.tab-item.active { color: var(--color-primary); }
+.tab-item__icon { font-size: 22px; }
+
+/* ===== Chat Page ===== */
+.chat-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--color-divider); border-radius: var(--radius-sm);
+  padding: 8px 12px; margin: 0 12px 8px;
+}
+.chat-search__icon { font-size: 14px; color: var(--color-text-tertiary); }
+.chat-search__input { flex: 1; border: none; background: none; outline: none; font-size: 13px; color: var(--color-text-primary); }
+.chat-card { display: flex; align-items: flex-start; gap: 10px; }
+.chat-card__avatar {
+  width: 44px; height: 44px; border-radius: 8px; background: var(--color-secondary-light);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 18px; font-weight: 700; color: var(--color-secondary);
+}
+.chat-card__info { flex: 1; min-width: 0; }
+.chat-card__name { font-size: 14px; font-weight: 600; }
+.chat-card__last { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-card__meta { text-align: right; flex-shrink: 0; }
+.chat-card__time { font-size: 10px; color: var(--color-text-tertiary); }
+.chat-card__unread {
+  display: inline-block; min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--color-primary); color: #fff; font-size: 9px; font-weight: 600;
+  text-align: center; line-height: 16px; padding: 0 4px; margin-top: 4px;
+}
+
+/* ===== Chat Detail (V4 Enhanced) ===== */
+.chat-detail {
+  position: absolute; inset: 0; background: #EDF2F7; display: none; flex-direction: column; z-index: 10;
+}
+.chat-detail.open { display: flex; }
+.chat-detail__header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.chat-detail__back { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-primary); flex-shrink: 0; }
+.chat-detail__header-info { flex: 1; min-width: 0; }
+.chat-detail__name { font-size: 15px; font-weight: 700; display: block; }
+.chat-detail__status { font-size: 10px; color: var(--color-success); display: block; margin-top: 1px; }
+.chat-detail__call-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: var(--color-success); color: #fff; font-size: 16px;
+  cursor: pointer; flex-shrink: 0; transition: transform 0.15s;
+}
+.chat-detail__call-btn:active { transform: scale(0.9); }
+
+/* Emergency Template Bar */
+.chat-template-bar {
+  display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  -webkit-overflow-scrolling: touch;
+}
+.chat-template-bar::-webkit-scrollbar { display: none; }
+.chat-template-chip {
+  padding: 7px 14px; border-radius: 16px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--color-border); background: #fff;
+  cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0;
+  color: var(--color-text-secondary); transition: all 0.15s;
+}
+.chat-template-chip:active { background: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary); }
+
+.chat-detail__msgs { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.chat-msg { max-width: 82%; word-break: break-word; animation: msgIn 0.2s ease-out; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.chat-msg--me { align-self: flex-end; }
+.chat-msg--other { align-self: flex-start; }
+.chat-msg--system { align-self: center; max-width: 90%; }
+.chat-msg__bubble {
+  padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5;
+}
+.chat-msg--me .chat-msg__bubble { background: var(--color-primary); color: #fff; border-bottom-right-radius: 4px; }
+.chat-msg--other .chat-msg__bubble { background: #fff; color: var(--color-text); border-bottom-left-radius: 4px; box-shadow: var(--shadow-xs); }
+.chat-msg--system .chat-msg__bubble { background: transparent; color: var(--color-text-tertiary); font-size: 11px; text-align: center; padding: 4px 8px; }
+.chat-msg__sender { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 2px; padding-left: 4px; }
+.chat-msg__time { font-size: 9px; color: var(--color-text-tertiary); margin-top: 2px; padding: 0 4px; }
+.chat-msg--me .chat-msg__time { text-align: right; }
+.chat-msg__template {
+  background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px;
+  padding: 8px 10px; margin-top: 4px; font-size: 11px; color: #92400E; font-weight: 600;
+}
+.chat-msg__template::before { content: '📋 急救指导：'; font-size: 10px; }
+
+.chat-input-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(0,0,0,0.04);
+}
+.chat-input-bar__btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: var(--color-bg); font-size: 16px; cursor: pointer; flex-shrink: 0;
+}
+.chat-input-bar input { flex: 1; height: 36px; border: none; background: #F4F5F7; border-radius: 18px; padding: 0 14px; outline: none; font-size: 13px; }
+.chat-input-bar__send {
+  padding: 0 16px; height: 34px; border-radius: 17px; border: none;
+  background: var(--color-primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+}
+
+/* ===== Videos Page ===== */
+.video-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--color-divider); border-radius: var(--radius-sm);
+  padding: 8px 12px; margin: 0 12px 8px;
+}
+.video-search__input { flex: 1; border: none; background: none; outline: none; font-size: 13px; color: var(--color-text-primary); }
+.category-scroll {
+  display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 10px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.category-scroll::-webkit-scrollbar { display: none; }
+.category-chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 16px; font-size: 12px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--color-text-secondary); cursor: pointer; border: 1px solid rgba(0,0,0,0.04);
+  white-space: nowrap; transition: all 0.2s;
+}
+.category-chip--active { background: var(--color-primary); color: #fff; border-color: transparent; }
+.video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 12px; }
+.video-card {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.15s;
+}
+.video-card:active { transform: scale(0.97); }
+.video-card__thumb {
+  height: 100px; background: #D8E2ED; display: flex; align-items: center;
+  justify-content: center; font-size: 30px; position: relative;
+}
+.video-card__duration {
+  position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.65);
+  color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 3px;
+}
+.video-card__info { padding: 8px; }
+.video-card__title { font-size: 12px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video-card__meta { font-size: 10px; color: var(--color-text-tertiary); margin-top: 4px; }
+
+/* ===== Profile Page ===== */
+.profile-header {
+  display: flex; align-items: center; gap: 12px; padding: 20px 16px 14px;
+  background: transparent;
+}
+.ph-avatar {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--color-secondary-light);
+  display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--color-secondary);
+}
+.ph-name { font-size: 18px; font-weight: 700; }
+.ph-meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.ph-edit { font-size: 11px; color: var(--color-secondary); cursor: pointer; }
+.menu-group { margin: 8px 12px; }
+.menu-group__title { font-size: 11px; color: var(--color-text-tertiary); padding: 8px 4px 4px; font-weight: 500; }
+.menu-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  border-radius: var(--radius-sm);
+  margin-bottom: 2px; cursor: pointer; font-size: 14px;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.menu-item:active { background: rgba(255,255,255,0.7); }
+.menu-item__left { display: flex; align-items: center; gap: 10px; }
+.menu-item__icon { font-size: 18px; }
+.menu-item__right { font-size: 14px; color: var(--color-text-tertiary); }
+.logout-btn {
+  margin: 20px 12px; width: calc(100% - 24px); padding: 12px;
+  background: var(--color-surface); border: 1px solid var(--color-primary);
+  color: var(--color-primary); border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.logout-btn:active { background: var(--color-primary-light); }
+
+/* ===== Emergency Page Popup ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff; border-radius: 12px; padding: 20px; margin: 0 20px;
+  text-align: center; max-width: 300px; width: 100%;
+}
+.modal h3 { font-size: 16px; margin-bottom: 8px; }
+.modal p { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 16px; }
+.modal .btn {
+  display: block; width: 100%; padding: 12px; border-radius: 8px; border: none;
+  font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 8px;
+}
+.modal .btn--primary { background: var(--color-primary); color: #fff; }
+.modal .btn--secondary { background: var(--color-divider); color: var(--color-text-primary); }
+
+/* ===== Emergency Detail Page ===== */
+.org-detail-page {
+  position: absolute; inset: 0; background: var(--color-bg); z-index: 10;
+  display: none; flex-direction: column;
+}
+.org-detail-page.open { display: flex; }
+.detail-header {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.detail-header__back { background: none; border: none; font-size: 20px; cursor: pointer; }
+.detail-header__title { font-size: 16px; font-weight: 600; flex: 1; }
+.detail-content { flex: 1; overflow-y: auto; padding: 12px; }
+.detail-org-name { font-size: 20px; font-weight: 700; }
+.detail-org-tags { display: flex; gap: 4px; margin: 6px 0 12px; flex-wrap: wrap; }
+.detail-org-info { background: rgba(255,255,255,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.5); }
+.detail-org-info__row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--color-divider); }
+.detail-org-info__row:last-child { border-bottom: none; }
+.detail-org-info__label { color: var(--color-text-secondary); }
+
+/* ===== Records Page ===== */
+.record-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.record-item__icon { font-size: 20px; margin-top: 2px; }
+.record-item__content { flex: 1; min-width: 0; }
+.record-item__title { font-size: 13px; font-weight: 600; }
+.record-item__detail { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.record-item__time { font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px; }
+
+/* ===== Form Page ===== */
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: block; }
+.form-input {
+  width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 8px; font-size: 13px; outline: none;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.form-input:focus { border-color: rgba(59,130,246,0.4); background: rgba(255,255,255,0.8); }
+.form-textarea { min-height: 80px; resize: vertical; }
+.chip-select { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-option {
+  padding: 4px 10px; border-radius: 14px; border: 1px solid rgba(0,0,0,0.06);
+  font-size: 11px; cursor: pointer;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.15s;
+}
+.chip-option.selected { background: linear-gradient(135deg, #E04040, #D63031); color: #fff; border-color: transparent; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(30,41,59,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #fff; padding: 10px 22px;
+  border-radius: 12px; font-size: 13px; z-index: 200; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+.toast.show { opacity: 1; }
+
+/* Location mini page */
+.location-detail { padding: 12px; }
+.location-map {
+  height: 250px; background: #E8EDF2; border-radius: var(--radius);
+  position: relative; overflow: hidden; margin-bottom: 12px;
+}
+.location-address { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.location-coords { font-size: 12px; color: var(--color-text-secondary); }
+
+.bottom-spacer { height: 10px; }
+
+/* ===== Profile Edit Page ===== */
+.edit-avatar-section {
+  display: flex; flex-direction: column; align-items: center; padding: 20px 0 16px;
+}
+.edit-avatar {
+  width: 72px; height: 72px; border-radius: 50%; position: relative;
+  background: linear-gradient(135deg, #E2E8F0, #CBD5E1);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.edit-avatar__icon { font-size: 32px; }
+.edit-avatar__camera {
+  position: absolute; bottom: -2px; right: -2px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.edit-avatar__hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 8px; }
+
+.edit-name-row { padding: 0 4px; margin-bottom: 14px; }
+.edit-name-input {
+  width: 100%; height: 48px; border: none; border-radius: 14px; outline: none;
+  padding: 0 16px; font-size: 18px; font-weight: 700; font-family: inherit;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  text-align: center; color: var(--color-text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.edit-name-input::placeholder { color: var(--color-text-tertiary); font-weight: 400; }
+
+/* Edit cards */
+.edit-card {
+  margin: 0 4px 10px; border-radius: 16px; overflow: hidden;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.edit-card__title {
+  font-size: 12px; font-weight: 600; color: var(--color-text-secondary);
+  padding: 14px 16px 8px; letter-spacing: 0.3px;
+}
+.edit-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; border-bottom: 1px solid rgba(0,0,0,0.03);
+  min-height: 48px;
+}
+.edit-row__label { font-size: 14px; color: var(--color-text-primary); font-weight: 500; }
+
+/* Gender toggle */
+.edit-gender-group { display: flex; gap: 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.04); }
+.edit-gender-btn {
+  padding: 7px 16px; border: none; cursor: pointer; font-family: inherit;
+  font-size: 13px; color: var(--color-text-secondary); font-weight: 500;
+  background: transparent; transition: all 0.2s ease;
+}
+.edit-gender-btn__icon { font-size: 15px; }
+.edit-gender-btn.active {
+  background: #fff; color: var(--color-primary); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 8px;
+}
+
+/* Age stepper */
+.edit-stepper { display: flex; align-items: center; gap: 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.04); }
+.edit-stepper__btn {
+  width: 36px; height: 34px; border: none; cursor: pointer;
+  font-size: 18px; font-weight: 600; color: var(--color-text-secondary);
+  background: transparent; font-family: inherit; transition: all 0.15s;
+}
+.edit-stepper__btn:active { background: rgba(0,0,0,0.06); }
+.edit-stepper__val {
+  width: 48px; height: 34px; border: none; text-align: center; outline: none;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  background: #fff; color: var(--color-text-primary);
+}
+
+/* Blood type */
+.edit-blood-group { display: flex; gap: 4px; }
+.edit-blood-btn {
+  width: 36px; height: 34px; border-radius: 8px; border: 1.5px solid rgba(0,0,0,0.06);
+  cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit;
+  background: transparent; color: var(--color-text-secondary); transition: all 0.2s;
+}
+.edit-blood-btn.active {
+  background: linear-gradient(135deg, #E04040, #D63031);
+  color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgba(224,64,64,0.2);
+}
+
+/* Height / Weight */
+.edit-measure { display: flex; align-items: center; gap: 6px; }
+.edit-measure__input {
+  width: 64px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.06);
+  text-align: center; font-size: 15px; font-weight: 600; font-family: inherit;
+  background: rgba(255,255,255,0.6); outline: none; color: var(--color-text-primary);
+}
+.edit-measure__unit { font-size: 12px; color: var(--color-text-tertiary); font-weight: 500; }
+
+/* Tag grid */
+.edit-tag-grid {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 14px;
+}
+.edit-tag {
+  padding: 7px 14px; border-radius: 18px; font-size: 12px; font-weight: 500;
+  border: 1px solid rgba(0,0,0,0.06); cursor: pointer; font-family: inherit;
+  background: rgba(255,255,255,0.5); color: var(--color-text-secondary);
+  transition: all 0.2s ease;
+}
+.edit-tag.active {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #fff; border-color: transparent; box-shadow: 0 2px 8px rgba(37,99,235,0.18);
+}
+
+/* Inline input */
+.edit-inline-input {
+  flex: 1; max-width: 200px; height: 34px; border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.06); padding: 0 10px; outline: none;
+  font-size: 13px; font-family: inherit; text-align: right;
+  background: rgba(255,255,255,0.6); color: var(--color-text-primary);
+}
+.edit-inline-input::placeholder { color: var(--color-text-tertiary); }
+
+/* ===== Hearing-Impaired Page — 极简·厦门参考 ===== */
+/* Location strip */
+.hearing-loc-strip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 16px; margin: 8px 0 16px;
+  font-size: 12px; color: var(--color-text-secondary);
+  background: rgba(16,185,129,0.05); border-radius: 10px;
+  border: 1px solid rgba(16,185,129,0.1);
+}
+.hearing-loc-strip strong { color: var(--color-text-primary); }
+
+/* Main SOS button — the dominant element */
+.hearing-main-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 100%; padding: 24px 20px; border-radius: 18px; border: none; cursor: pointer;
+  background: linear-gradient(145deg, #EF4444 0%, #DC2626 40%, #B91C1C 100%);
+  box-shadow: 0 0 0 6px rgba(220,38,38,0.08), 0 12px 32px rgba(220,38,38,0.22);
+  color: #fff; font-family: inherit; transition: all 0.2s ease;
+  margin-bottom: 20px; animation: hearingBtnPulse 2.4s infinite;
+}
+@keyframes hearingBtnPulse {
+  0%,100%{ box-shadow: 0 0 0 6px rgba(220,38,38,0.08), 0 12px 32px rgba(220,38,38,0.22); }
+  50%{ box-shadow: 0 0 0 16px rgba(220,38,38,0), 0 12px 32px rgba(220,38,38,0.22); }
+}
+.hearing-main-btn:active { transform: scale(0.96); }
+.hearing-main-btn__icon { font-size: 28px; }
+.hearing-main-btn__label { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+.hearing-main-btn__hint { font-size: 11px; opacity: 0.8; font-weight: 400; }
+
+/* Scene label */
+.hearing-scene-label {
+  font-size: 12px; color: var(--color-text-tertiary); text-align: center;
+  margin-bottom: 10px;
+}
+
+/* Scene grid — 2x2 */
+.hearing-scene-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  margin-bottom: 16px;
+}
+.hearing-scene-card {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 12px; border-radius: 14px; cursor: pointer; border: none;
+  font-family: inherit; transition: all 0.2s ease;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+.hearing-scene-card:active { transform: scale(0.96); background: rgba(255,255,255,0.8); }
+.hearing-scene-card__icon { font-size: 24px; flex-shrink: 0; }
+.hearing-scene-card__name { font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+
+/* Custom input toggle & area */
+.hearing-custom-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(0,0,0,0.08);
+  cursor: pointer; font-family: inherit; font-size: 12px;
+  background: transparent; color: var(--color-text-tertiary);
+  margin-bottom: 20px; transition: all 0.2s;
+}
+.hearing-custom-toggle:active { background: rgba(0,0,0,0.02); }
+.hearing-custom-toggle__arrow { font-size: 16px; transition: transform 0.2s; }
+.hearing-custom-toggle.open .hearing-custom-toggle__arrow { transform: rotate(90deg); }
+.hearing-custom-wrap {
+  margin-bottom: 16px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px; border: 1px solid rgba(255,255,255,0.5);
+  overflow: hidden;
+}
+.hearing-custom-textarea {
+  width: 100%; height: 90px; padding: 14px; border: none; outline: none;
+  font-size: 13px; font-family: inherit; line-height: 1.6;
+  background: transparent; resize: none; color: var(--color-text-primary);
+}
+.hearing-custom-textarea::placeholder { color: var(--color-text-tertiary); }
+.hearing-custom__footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; border-top: 1px solid rgba(0,0,0,0.04);
+}
+.hearing-custom__photo {
+  padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.06);
+  background: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer;
+  font-family: inherit; color: var(--color-text-secondary);
+}
+.hearing-custom__photo:active { background: rgba(59,130,246,0.08); color: #2563EB; }
+.hearing-custom__count { font-size: 10px; color: var(--color-text-tertiary); }
+
+/* Footer note */
+.hearing-footer-note {
+  text-align: center; font-size: 11px; color: var(--color-text-tertiary);
+  padding: 0 8px;
+}
+.hearing-footer-note strong { color: var(--color-text-secondary); }
+
+/* ===== Hearing Chat Page — 听障人士与120文字沟通 ===== */
+.hchat-header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.hchat-header__back { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-text-primary); }
+.hchat-header__info { flex: 1; min-width: 0; }
+.hchat-header__title { font-size: 15px; font-weight: 700; }
+.hchat-header__status { font-size: 11px; color: #059669; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+.hchat-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; animation: statusBlink 1.6s infinite; }
+@keyframes statusBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hchat-header__call {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(16,185,129,0.1); color: #059669; font-size: 16px;
+  cursor: pointer; flex-shrink: 0;
+}
+
+/* Progress steps */
+.hchat-progress {
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px 12px; gap: 0;
+  background: rgba(255,255,255,0.4);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0,0,0,0.03);
+}
+.hchat-progress__step { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hchat-progress__icon { font-size: 16px; opacity: 0.3; transition: opacity 0.3s; }
+.hchat-progress__label { font-size: 9px; color: var(--color-text-tertiary); font-weight: 500; transition: color 0.3s; }
+.hchat-progress__step.done .hchat-progress__icon,
+.hchat-progress__step.active .hchat-progress__icon { opacity: 1; }
+.hchat-progress__step.done .hchat-progress__label { color: #059669; }
+.hchat-progress__step.active .hchat-progress__label { color: var(--color-primary); font-weight: 700; }
+.hchat-progress__line {
+  width: 28px; height: 2px; background: rgba(0,0,0,0.06); margin: 0 2px 12px; border-radius: 1px;
+}
+.hchat-progress__line.done { background: #10B981; }
+
+/* Messages */
+.hchat-messages {
+  flex: 1; overflow-y: auto; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: #F8FAFC;
+}
+.hchat-msg { max-width: 85%; word-break: break-word; animation: msgIn 0.25s ease-out; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.hchat-msg--me { align-self: flex-end; }
+.hchat-msg--other { align-self: flex-start; }
+.hchat-msg--system { align-self: center; max-width: 92%; }
+.hchat-msg__bubble {
+  padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.55;
+}
+.hchat-msg--me .hchat-msg__bubble {
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  color: #fff; border-bottom-right-radius: 4px;
+}
+.hchat-msg--other .hchat-msg__bubble {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--color-text-primary); border-bottom-left-radius: 4px;
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+.hchat-msg--system .hchat-msg__bubble {
+  background: rgba(16,185,129,0.06); color: #065F46;
+  font-size: 11px; text-align: center; padding: 8px 14px;
+  border-radius: 10px; border: 1px solid rgba(16,185,129,0.1);
+}
+.hchat-msg__sender {
+  font-size: 10px; color: var(--color-text-secondary); margin-bottom: 3px; padding-left: 4px;
+  display: flex; align-items: center; gap: 4px;
+}
+.hchat-msg__sender-badge {
+  padding: 1px 6px; border-radius: 6px; font-size: 8px; font-weight: 700;
+  background: rgba(16,185,129,0.12); color: #059669;
+}
+.hchat-msg__time { font-size: 9px; color: var(--color-text-tertiary); margin-top: 3px; padding: 0 4px; }
+.hchat-msg--me .hchat-msg__time { text-align: right; }
+.hchat-msg__photo {
+  width: 120px; height: 90px; border-radius: 8px; background: rgba(0,0,0,0.05);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-top: 4px; cursor: pointer;
+}
+
+/* Quick replies */
+.hchat-quick-replies {
+  display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(0,0,0,0.03);
+  -webkit-overflow-scrolling: touch;
+}
+.hchat-quick-replies::-webkit-scrollbar { display: none; }
+.hchat-quick-chip {
+  padding: 6px 12px; border-radius: 15px; font-size: 11px; font-weight: 500;
+  border: 1px solid rgba(0,0,0,0.06); cursor: pointer; font-family: inherit;
+  background: rgba(255,255,255,0.6); color: var(--color-text-secondary);
+  white-space: nowrap; flex-shrink: 0; transition: all 0.15s;
+}
+.hchat-quick-chip:active { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); color: #2563EB; }
+
+/* Input bar */
+.hchat-input-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(0,0,0,0.04);
+}
+.hchat-input-bar__btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(0,0,0,0.04); font-size: 16px; cursor: pointer; flex-shrink: 0;
+}
+.hchat-input-bar__input {
+  flex: 1; height: 36px; border: none; background: rgba(0,0,0,0.04);
+  border-radius: 18px; padding: 0 14px; outline: none; font-size: 13px; font-family: inherit;
+}
+.hchat-input-bar__send {
+  padding: 0 16px; height: 34px; border-radius: 17px; border: none;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+}
+.hchat-input-bar__send:active { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+
+  <!-- ====== STATUS BAR ====== -->
+  <div class="status-bar" id="statusBar">
+    <span>9:41</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- HOME PAGE -->
+  <!-- ======================================================== -->
+  <div class="page active" id="page-home">
+    <div class="page-header">
+      <div>
+        <span class="page-title">智救在身边</span>
+        <span class="page-subtitle">创伤急救 · 守护生命</span>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Emergency Entry — SOS + 听障人士 双入口并排 -->
+      <div class="emergency-entries">
+        <!-- SOS 按钮 -->
+        <div class="emergency-entry emergency-entry--sos" onclick="openSOSPanel()">
+          <div class="sos-ring">
+            <div class="sos-button">
+              <span class="sos-button__text">SOS</span>
+              <span class="sos-button__label">紧急呼救</span>
+            </div>
+          </div>
+          <div class="emergency-entry__title">紧急呼救</div>
+          <div class="emergency-entry__desc">一键呼叫 120</div>
+        </div>
+
+        <!-- 听障人士呼救入口 — 与SOS同级 -->
+        <div class="emergency-entry emergency-entry--hearing" onclick="switchTab('textCall')">
+          <div class="hearing-ring">
+            <div class="hearing-button">
+              <span class="hearing-button__icon">🔇</span>
+              <span class="hearing-button__label">听障呼救</span>
+            </div>
+          </div>
+          <div class="emergency-entry__title">听障人士呼救</div>
+          <div class="emergency-entry__desc">文字+图片呼救</div>
+        </div>
+      </div>
+
+      <!-- 通用呼救说明 -->
+      <div class="sos-hint">
+        <span>选择呼救对象 · 确认位置 · 自动同步定位与档案至 120 调度中心</span>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section-title">快捷操作</div>
+      <div class="qa-grid">
+        <button class="qa-item" onclick="switchTab('emergency')">
+          <div class="qa-item__icon qa-item__icon--red">🚑</div>
+          <span>附近组织</span>
+        </button>
+        <button class="qa-item" onclick="switchTab('videos')">
+          <div class="qa-item__icon qa-item__icon--green">🎬</div>
+          <span>教学视频</span>
+        </button>
+        <button class="qa-item" onclick="switchTab('aed')">
+          <div class="qa-item__icon qa-item__icon--green">⚡</div>
+          <span>附近AED</span>
+        </button>
+      </div>
+
+      <!-- Mini Map -->
+      <div class="mini-map" onclick="switchTab('location')">
+        <div class="mini-map__inner">
+          <div class="mini-map__grid"></div>
+          <div class="mini-map__pin mini-map__pin--user"></div>
+          <div class="mini-map__pin mini-map__pin--org"></div>
+          <div class="mini-map__info">
+            <span class="mini-map__info-title">📍 实时位置</span>
+            <span class="mini-map__info-desc">成都市武侯区天府大道中段</span>
+            <span class="mini-map__info-eta">最近急救组织距您 0.8km</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nearby Orgs — 已移至独立Tab"附近应急组织" -->
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- CHAT PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-chat">
+    <div class="page-header">
+      <span class="page-title">消息沟通</span>
+      <button class="icon-btn" onclick="toast('可从附近组织页面发起聊天')">✚</button>
+    </div>
+    <div class="chat-search">
+      <span class="chat-search__icon">🔍</span>
+      <input class="chat-search__input" placeholder="搜索聊天…">
+    </div>
+    <div class="scroll-area" id="chatList"></div>
+  </div>
+
+  <!-- Chat Detail Overlay — Rescue Group Chat 🆕 V4 -->
+  <div class="chat-detail" id="chatDetail">
+    <!-- Header with hospital info -->
+    <div class="chat-detail__header">
+      <button class="chat-detail__back" onclick="closeChat()">←</button>
+      <div class="chat-detail__header-info">
+        <span class="chat-detail__name" id="chatDetailName">急救沟通群</span>
+        <span class="chat-detail__status">🟢 救援进行中 · 5分钟到达</span>
+      </div>
+      <div class="chat-detail__actions">
+        <button class="chat-detail__call-btn" onclick="simulateIncomingCall()" title="医护视频通话">📹</button>
+      </div>
+    </div>
+
+    <!-- Emergency Template Bar -->
+    <div class="chat-template-bar" id="chatTemplates">
+      <button class="chat-template-chip" onclick="sendTemplateMsg('已到达现场')">📍 已到达</button>
+      <button class="chat-template-chip" onclick="sendTemplateMsg('伤者出血，请按压止血')">🩸 按压止血</button>
+      <button class="chat-template-chip" onclick="sendTemplateMsg('请保持平躺，不要移动')">🛌 保持平躺</button>
+      <button class="chat-template-chip" onclick="sendTemplateMsg('请描述伤者当前状况')">📝 描述状况</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-detail__msgs" id="chatMessages"></div>
+
+    <!-- Input -->
+    <div class="chat-input-bar">
+      <button class="chat-input-bar__btn" onclick="toast('发送伤情照片')">🖼</button>
+      <input id="chatInput" placeholder="输入消息…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="chat-input-bar__send" onclick="sendMsg()">发送</button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- EMERGENCY PAGE — 附近应急组织 (Tab页) -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-emergency">
+    <div class="page-header">
+      <div>
+        <span class="page-title">附近应急组织</span>
+        <span class="page-subtitle">查找最近的可接诊急救机构</span>
+      </div>
+      <button class="icon-btn" onclick="toast('筛选功能开发中')">🔍</button>
+    </div>
+    <div class="scroll-area">
+      <!-- Alert Banner -->
+      <div class="alert-banner" style="margin-top:4px;">
+        <span class="alert-banner__icon">💡</span>
+        <div class="alert-banner__content">
+          <span class="alert-banner__title">需要紧急急救？</span>
+          <span class="alert-banner__desc">请直接返回首页点击 SOS 一键呼救 120</span>
+        </div>
+      </div>
+      <div id="emergencyOrgList"></div>
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIDEOS PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-videos">
+    <div class="page-header">
+      <div>
+        <span class="page-title">急救教学</span>
+        <span class="page-subtitle">自救互救 · 关键时刻能救命</span>
+      </div>
+    </div>
+    <div class="video-search">
+      <span class="chat-search__icon">🔍</span>
+      <input class="video-search__input" placeholder="搜索急救视频（如: 止血方法）…" id="videoSearch" oninput="filterVideos()">
+    </div>
+    <div class="category-scroll" id="videoCategories"></div>
+    <div class="scroll-area">
+      <div class="video-grid" id="videoGrid"></div>
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PROFILE PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-profile">
+    <div class="profile-header">
+      <div class="ph-avatar">👤</div>
+      <div style="flex:1;">
+        <div class="ph-name">张三</div>
+        <div class="ph-meta">男 · 34岁 · A型血</div>
+      </div>
+      <span class="ph-edit" onclick="switchTab('profile-edit')">编辑 →</span>
+    </div>
+    <div class="scroll-area">
+      <div class="menu-group">
+        <div class="menu-group__title">健康档案</div>
+        <div class="menu-item" onclick="toast('病史: 高血压\n用药: 硝苯地平')">
+          <div class="menu-item__left"><span class="menu-item__icon">💊</span>病史 & 用药</div>
+          <span class="menu-item__right">高血压</span>
+        </div>
+        <div class="menu-item" onclick="toast('过敏史: 青霉素')">
+          <div class="menu-item__left"><span class="menu-item__icon">⚠️</span>过敏史</div>
+          <span class="menu-item__right">青霉素</span>
+        </div>
+        <div class="menu-item" onclick="toast('身高175cm / 体重72kg')">
+          <div class="menu-item__left"><span class="menu-item__icon">📏</span>身高体重</div>
+          <span class="menu-item__right">175cm / 72kg</span>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group__title">常用功能</div>
+        <div class="menu-item" onclick="switchTab('records')">
+          <div class="menu-item__left"><span class="menu-item__icon">📝</span>应急记录</div>
+          <span class="menu-item__right">5条 →</span>
+        </div>
+        <div class="menu-item" onclick="switchTab('family')">
+          <div class="menu-item__left"><span class="menu-item__icon">👨‍👩‍👧</span>亲友档案</div>
+          <span class="menu-item__right">3人 →</span>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group__title">帮助与反馈</div>
+        <div class="menu-item" onclick="switchTab('feedback')">
+          <div class="menu-item__left"><span class="menu-item__icon">💬</span>投诉建议</div>
+          <span class="menu-item__right">→</span>
+        </div>
+        <div class="menu-item" onclick="shareMiniProgram()">
+          <div class="menu-item__left"><span class="menu-item__icon">📤</span>分享给朋友</div>
+          <span class="menu-item__right">→</span>
+        </div>
+        <div class="menu-item" onclick="toast('版本 V4.0 · 智救在身边')">
+          <div class="menu-item__left"><span class="menu-item__icon">ℹ️</span>关于我们</div>
+          <span class="menu-item__right">V4.0 →</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="toast('已退出登录')">退出登录</button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PROFILE EDIT PAGE — 编辑个人信息 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-profile-edit">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('profile')" style="font-size:16px;">←</button>
+      <span class="page-title">编辑个人信息</span>
+      <span class="ph-edit" onclick="saveProfile()" style="font-weight:700;">保存</span>
+    </div>
+    <div class="scroll-area">
+
+      <!-- 头像区 -->
+      <div class="edit-avatar-section">
+        <div class="edit-avatar">
+          <span class="edit-avatar__icon" id="editAvatarIcon">👤</span>
+          <div class="edit-avatar__camera">📷</div>
+        </div>
+        <div class="edit-avatar__hint">点击更换头像</div>
+      </div>
+
+      <!-- 姓名 -->
+      <div class="edit-name-row">
+        <input class="edit-name-input" type="text" id="editName" value="张三" placeholder="请输入姓名">
+      </div>
+
+      <!-- 性别 + 年龄 -->
+      <div class="edit-card">
+        <div class="edit-card__title">基本信息</div>
+        <div class="edit-row">
+          <div class="edit-row__label">性别</div>
+          <div class="edit-gender-group" id="editGender">
+            <button class="edit-gender-btn active" onclick="selectEditGender(this,'男')">
+              <span class="edit-gender-btn__icon">👨</span> 男
+            </button>
+            <button class="edit-gender-btn" onclick="selectEditGender(this,'女')">
+              <span class="edit-gender-btn__icon">👩</span> 女
+            </button>
+          </div>
+        </div>
+        <div class="edit-row">
+          <div class="edit-row__label">年龄</div>
+          <div class="edit-stepper">
+            <button class="edit-stepper__btn" onclick="stepAge(-1)">−</button>
+            <input class="edit-stepper__val" type="number" id="editAge" value="34" min="0" max="120" readonly>
+            <button class="edit-stepper__btn" onclick="stepAge(1)">+</button>
+          </div>
+        </div>
+        <div class="edit-row" style="border-bottom:none;">
+          <div class="edit-row__label">血型</div>
+          <div class="edit-blood-group" id="editBlood">
+            <button class="edit-blood-btn" onclick="selectEditBlood(this)">A</button>
+            <button class="edit-blood-btn" onclick="selectEditBlood(this)">B</button>
+            <button class="edit-blood-btn active" onclick="selectEditBlood(this)">AB</button>
+            <button class="edit-blood-btn" onclick="selectEditBlood(this)">O</button>
+            <button class="edit-blood-btn" onclick="selectEditBlood(this)">?</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 身体数据 -->
+      <div class="edit-card">
+        <div class="edit-card__title">身体数据</div>
+        <div class="edit-row">
+          <div class="edit-row__label">身高</div>
+          <div class="edit-measure">
+            <input class="edit-measure__input" type="number" id="editHeight" value="175" min="50" max="250">
+            <span class="edit-measure__unit">cm</span>
+          </div>
+        </div>
+        <div class="edit-row" style="border-bottom:none;">
+          <div class="edit-row__label">体重</div>
+          <div class="edit-measure">
+            <input class="edit-measure__input" type="number" id="editWeight" value="72" min="20" max="300">
+            <span class="edit-measure__unit">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 病史 -->
+      <div class="edit-card">
+        <div class="edit-card__title">病史</div>
+        <div class="edit-tag-grid" id="editHistory">
+          <button class="edit-tag active" onclick="this.classList.toggle('active')">高血压</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">糖尿病</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">冠心病</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">哮喘</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">中风史</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">无</button>
+        </div>
+      </div>
+
+      <!-- 过敏史 -->
+      <div class="edit-card">
+        <div class="edit-card__title">过敏史</div>
+        <div class="edit-tag-grid" id="editAllergy">
+          <button class="edit-tag active" onclick="this.classList.toggle('active')">青霉素</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">头孢</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">磺胺</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">海鲜</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">花粉</button>
+          <button class="edit-tag" onclick="this.classList.toggle('active')">无</button>
+        </div>
+      </div>
+
+      <!-- 紧急联系人 -->
+      <div class="edit-card">
+        <div class="edit-card__title">紧急联系人</div>
+        <div class="edit-row">
+          <div class="edit-row__label">姓名</div>
+          <input class="edit-inline-input" type="text" id="editContactName" value="李芳" placeholder="联系人姓名">
+        </div>
+        <div class="edit-row">
+          <div class="edit-row__label">关系</div>
+          <input class="edit-inline-input" type="text" id="editContactRelation" value="配偶" placeholder="与你的关系">
+        </div>
+        <div class="edit-row" style="border-bottom:none;">
+          <div class="edit-row__label">电话</div>
+          <input class="edit-inline-input" type="tel" id="editContactPhone" value="138****6789" placeholder="手机号码" maxlength="11">
+        </div>
+      </div>
+
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- FAMILY PROFILE PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-family">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('profile')" style="font-size:16px;">←</button>
+      <span class="page-title">亲友档案</span>
+      <button class="icon-btn" onclick="toast('添加亲友')">✚</button>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:4px 0;font-size:12px;color:var(--color-text-secondary);">
+        预存亲友健康档案，紧急时快速呼救
+      </div>
+      <div id="familyList"></div>
+      <!-- Empty state when no family members -->
+      <div id="familyEmpty" style="display:none;text-align:center;padding:40px 16px;">
+        <div style="font-size:48px;margin-bottom:12px;">👨‍👩‍👧</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">暂未添加亲友档案</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:16px;">提前预存亲友健康信息，紧急时一键快速呼救</div>
+        <button class="btn btn--primary" onclick="addFamilyMember()" style="margin-bottom:8px;">✚ 添加亲友档案</button>
+        <div style="font-size:11px;color:var(--color-text-tertiary);">或</div>
+        <button class="btn btn--outline" onclick="startTempFamilyRescue()" style="margin-top:8px;">📝 临时手动填写信息呼救</button>
+      </div>
+      <!-- Always-visible manual entry fallback -->
+      <div style="margin-top:12px;padding:12px;background:var(--color-warning-light);border-radius:var(--radius);font-size:11px;color:var(--color-warning);text-align:center;">
+        💡 <strong>没有提前维护亲友信息？</strong><br>可直接<button onclick="startTempFamilyRescue()" style="background:none;border:none;color:var(--color-primary);font-weight:600;cursor:pointer;font-size:11px;text-decoration:underline;">手动填写信息呼救</button>，≤30秒完成
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- FEEDBACK PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-feedback">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('profile')" style="font-size:16px;">←</button>
+      <span class="page-title">投诉建议</span>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <div class="feedback-form">
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--color-text-secondary);">反馈类型</div>
+        <div class="feedback-type-grid" id="feedbackTypes">
+          <button class="feedback-type-chip active" onclick="selectFeedbackType(this)">服务态度</button>
+          <button class="feedback-type-chip" onclick="selectFeedbackType(this)">响应速度</button>
+          <button class="feedback-type-chip" onclick="selectFeedbackType(this)">功能建议</button>
+          <button class="feedback-type-chip" onclick="selectFeedbackType(this)">信息准确性</button>
+          <button class="feedback-type-chip" onclick="selectFeedbackType(this)">其他</button>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div class="input-label">详细描述 <span class="required">*</span></div>
+          <textarea class="input-field input-field--textarea" placeholder="请描述您的意见或建议（≤500字）" id="feedbackText" maxlength="500"></textarea>
+          <div style="font-size:10px;color:var(--color-text-tertiary);text-align:right;" id="feedbackCount">0/500</div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;">
+            <input type="checkbox" id="feedbackAnon"> 匿名提交
+          </label>
+        </div>
+        <button class="btn btn--primary btn--block" onclick="submitFeedback()">提交反馈</button>
+        <div style="margin-top:16px;font-size:11px;color:var(--color-text-tertiary);text-align:center;">
+          💡 我们会在3个工作日内回复您的反馈
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- OTHER RESCUE PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-other-rescue">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <div>
+        <span class="page-title">为他人呼救</span>
+        <span class="page-subtitle">路遇车祸 · 公共场合突发疾病 · 他人需急救</span>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <!-- Step indicator -->
+      <div class="rescue-steps">
+        <div class="rescue-step done"><span class="rescue-step__dot">1</span>定位</div>
+        <div class="rescue-step__line"></div>
+        <div class="rescue-step current"><span class="rescue-step__dot">2</span>填写信息</div>
+        <div class="rescue-step__line"></div>
+        <div class="rescue-step"><span class="rescue-step__dot">3</span>确认呼救</div>
+      </div>
+
+      <!-- Gender & Age Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#EFF6FF;color:#2563EB;">👤</span>
+          <span class="form-card__title">伤者基本信息</span>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">性别</div>
+            <div class="chip-row" id="otherGender">
+              <button class="chip active" onclick="selectOtherGender(this)">👨 男</button>
+              <button class="chip" onclick="selectOtherGender(this)">👩 女</button>
+              <button class="chip" onclick="selectOtherGender(this)">❓ 不详</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">大致年龄段</div>
+            <div class="chip-row" id="otherAge">
+              <button class="chip active" onclick="selectOtherAge(this)">👶 婴儿</button>
+              <button class="chip" onclick="selectOtherAge(this)">🧒 儿童</button>
+              <button class="chip" onclick="selectOtherAge(this)">🧑 青少年</button>
+              <button class="chip" onclick="selectOtherAge(this)">👨 中年</button>
+              <button class="chip" onclick="selectOtherAge(this)">👴 老年</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">伤者手机号码 <span class="required">*</span></div>
+            <input class="input-field input-field--modern" type="tel" placeholder="便于120调度中心联系伤者" id="otherPhone" maxlength="11">
+            <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;">📱 若无法获取可留空，120将通过呼救者联系</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trauma Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#FEF2F2;color:#DC2626;">🩹</span>
+          <span class="form-card__title">主要伤情（可多选）</span>
+        </div>
+        <div class="chip-row" id="otherTrauma">
+          <button class="chip" onclick="this.classList.toggle('active')">🩸 外伤</button>
+          <button class="chip" onclick="this.classList.toggle('active')">🦴 骨折</button>
+          <button class="chip" onclick="this.classList.toggle('active')">🩸 出血</button>
+          <button class="chip" onclick="this.classList.toggle('active')">🔥 烧伤</button>
+          <button class="chip" onclick="this.classList.toggle('active')">😵 昏迷</button>
+          <button class="chip" onclick="this.classList.toggle('active')">🤕 头部外伤</button>
+          <button class="chip" onclick="this.classList.toggle('active')">📌 其他</button>
+        </div>
+      </div>
+
+      <!-- Location Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#ECFDF5;color:#059669;">📍</span>
+          <span class="form-card__title">呼救定位</span>
+          <span class="form-card__badge">自动获取</span>
+        </div>
+        <div class="location-preview">
+          <div class="location-preview__map">
+            <div class="location-preview__pin"></div>
+          </div>
+          <div class="location-preview__text">
+            <strong>成都市武侯区天府大道中段</strong>
+            <span>GPS 精度 ≤10m · 已自动获取</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn--primary btn--lg btn--block" onclick="confirmOtherRescue()">
+        🚨 确认呼救 120
+      </button>
+      <div class="form-hint">仅需30秒 · 救护车到达后可补全详细信息</div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- TEMP FAMILY RESCUE PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-temp-family">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('family')" style="font-size:16px;">←</button>
+      <div>
+        <span class="page-title">临时填写亲友信息</span>
+        <span class="page-subtitle">快速录入 · 即刻呼救 · 自动保存</span>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <!-- Step indicator -->
+      <div class="rescue-steps">
+        <div class="rescue-step done"><span class="rescue-step__dot">1</span>选择亲友</div>
+        <div class="rescue-step__line"></div>
+        <div class="rescue-step current"><span class="rescue-step__dot">2</span>填写信息</div>
+        <div class="rescue-step__line"></div>
+        <div class="rescue-step"><span class="rescue-step__dot">3</span>确认呼救</div>
+      </div>
+
+      <!-- Basic Info Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#EFF6FF;color:#2563EB;">👤</span>
+          <span class="form-card__title">基本信息</span>
+        </div>
+        <div class="form-row two-col">
+          <div class="form-col">
+            <div class="input-label">姓名 <span class="required">*</span></div>
+            <input class="input-field input-field--modern" type="text" placeholder="请输入亲友姓名" id="tempFamName">
+          </div>
+          <div class="form-col">
+            <div class="input-label">年龄</div>
+            <input class="input-field input-field--modern" type="number" placeholder="年龄" id="tempFamAge">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">性别</div>
+            <div class="chip-row" id="tempFamGender">
+              <button class="chip active" onclick="selectTempGender(this)">👨 男</button>
+              <button class="chip" onclick="selectTempGender(this)">👩 女</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <div class="input-label">与你的关系</div>
+            <div class="chip-row" id="tempFamRelation">
+              <button class="chip active" onclick="selectTempRelation(this)">父亲</button>
+              <button class="chip" onclick="selectTempRelation(this)">母亲</button>
+              <button class="chip" onclick="selectTempRelation(this)">配偶</button>
+              <button class="chip" onclick="selectTempRelation(this)">子女</button>
+              <button class="chip" onclick="selectTempRelation(this)">其他</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#FFFBEB;color:#D97706;">💊</span>
+          <span class="form-card__title">健康信息</span>
+          <span class="form-card__badge">选填</span>
+        </div>
+        <div class="input-label">主要病史</div>
+        <div class="chip-row" id="tempFamHistory">
+          <button class="chip" onclick="this.classList.toggle('active')">高血压</button>
+          <button class="chip" onclick="this.classList.toggle('active')">糖尿病</button>
+          <button class="chip" onclick="this.classList.toggle('active')">冠心病</button>
+          <button class="chip" onclick="this.classList.toggle('active')">哮喘</button>
+          <button class="chip" onclick="this.classList.toggle('active')">无/不详</button>
+        </div>
+        <div class="input-label" style="margin-top:10px;">过敏史</div>
+        <div class="chip-row" id="tempFamAllergy">
+          <button class="chip" onclick="this.classList.toggle('active')">青霉素</button>
+          <button class="chip" onclick="this.classList.toggle('active')">头孢</button>
+          <button class="chip" onclick="this.classList.toggle('active')">海鲜</button>
+          <button class="chip" onclick="this.classList.toggle('active')">花粉</button>
+          <button class="chip" onclick="this.classList.toggle('active')">无/不详</button>
+        </div>
+      </div>
+
+      <!-- Address Card -->
+      <div class="form-card">
+        <div class="form-card__header">
+          <span class="form-card__icon" style="background:#ECFDF5;color:#059669;">📍</span>
+          <span class="form-card__title">亲友地址</span>
+          <span class="form-card__badge">选填</span>
+        </div>
+        <input class="input-field input-field--modern" type="text" placeholder="精确至小区/楼栋，便于救护车定位" id="tempFamAddr">
+        <div style="margin-top:10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--color-text-tertiary);">
+          📍 地址为空时将使用<strong style="color:var(--color-text-secondary);">当前GPS定位</strong>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn--primary btn--lg btn--block" onclick="confirmTempFamilyRescue()">
+        🚨 确认呼救 120
+      </button>
+      <div class="form-hint">提交后自动保存至亲友档案 · 信息仅用于本次急救</div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- ACTIVE CALL PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-call-active">
+    <div class="call-active">
+      <div class="call-active__header">
+        <span class="call-active__timer" id="callTimer">00:00</span>
+        <span class="call-active__status">视频通话中</span>
+      </div>
+      <div class="call-active__doctor">
+        <div class="call-active__avatar">👨‍⚕️</div>
+        <div class="call-active__name">王医生</div>
+        <div class="call-active__org">成都市第一人民医院急救中心</div>
+      </div>
+      <div class="call-active__video">
+        <div class="call-active__main">📹 医生端视频画面</div>
+        <div class="call-active__pip">👤 我的画面</div>
+      </div>
+      <div class="call-active__actions">
+        <button class="call-active__btn" onclick="toast('麦克风已静音')">🎤</button>
+        <button class="call-active__btn call-active__btn--end" onclick="endCall()">📞</button>
+        <button class="call-active__btn" onclick="toast('扬声器已切换')">🔊</button>
+      </div>
+      <div class="call-active__tip">💡 通话中可返回群聊发送文字/图片辅助沟通</div>
+      <button class="call-active__back-chat" onclick="enterRescueChat()">💬 返回群聊</button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- SMS LANDING PAGE 🆕 V4 — 手机拨打120后，短信链接进入 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-sms-landing">
+    <div class="sms-landing">
+      <div class="sms-landing__header">
+        <div class="sms-landing__logo">⚕</div>
+        <div class="sms-landing__title">创伤急救应急平台</div>
+        <div class="sms-landing__subtitle">您已进入急救沟通通道</div>
+      </div>
+
+      <!-- Auto-auth banner -->
+      <div class="sms-landing__auth">
+        <div class="sms-landing__auth-icon">✓</div>
+        <div>
+          <div class="sms-landing__auth-title">微信快捷授权成功</div>
+          <div class="sms-landing__auth-desc">已获取您的手机号与位置信息</div>
+        </div>
+      </div>
+
+      <!-- Rescue Info Card -->
+      <div class="sms-landing__card">
+        <div class="sms-landing__card-badge">🚑 救护车已出发</div>
+        <div class="sms-landing__org">成都市第一人民医院急救中心</div>
+        <div class="sms-landing__meta">
+          <span>🚑 川A·85120</span>
+          <span>👨‍⚕️ 王医生</span>
+        </div>
+        <div class="sms-landing__eta">
+          <span class="sms-landing__eta-num">5</span>
+          <span class="sms-landing__eta-unit">分钟到达</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="sms-landing__actions">
+        <button class="sms-landing__btn sms-landing__btn--primary" onclick="smsEnterChat()">
+          <span>💬</span> 进入沟通群聊
+          <small>文字+图片与医护实时沟通</small>
+        </button>
+        <button class="sms-landing__btn sms-landing__btn--secondary" onclick="smsQuickInfo()">
+          <span>📝</span> 快速补充伤情信息
+          <small>帮助医护提前做好准备（选填）</small>
+        </button>
+      </div>
+
+      <div class="sms-landing__footer">
+        📍 已获取您的位置：<strong>成都市武侯区天府大道中段</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- RESCUING PAGE 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-rescuing">
+    <div class="page-header" style="background:linear-gradient(180deg,#FFF5F5 0%,#fff 100%);">
+      <div>
+        <span class="page-title" style="color:var(--color-primary);">🚨 救援进行中</span>
+        <span class="page-subtitle" id="rescuingMode">任务已派发 · 救护车赶往现场</span>
+      </div>
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">✕</button>
+    </div>
+    <div class="scroll-area">
+      <!-- Status Banner -->
+      <div class="rescuing-banner">
+        <div class="rescuing-banner__pulse"></div>
+        <div class="rescuing-banner__text">
+          <strong>120 已派车</strong>
+          <span>成都市第一人民医院急救中心接单</span>
+        </div>
+      </div>
+
+      <!-- Map + Ambulance -->
+      <div class="rescuing-map">
+        <div class="rescuing-map__inner">
+          <div class="rescuing-map__grid"></div>
+          <div class="rescuing-map__pin rescuing-map__pin--user">📍</div>
+          <div class="rescuing-map__pin rescuing-map__pin--amb">🚑</div>
+          <div class="rescuing-map__route"></div>
+        </div>
+        <div class="rescuing-map__info">
+          <div class="rescuing-map__eta">
+            <span class="rescuing-map__eta-num">5</span>
+            <span class="rescuing-map__eta-unit">分钟</span>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-secondary);">预计到达 · 距您 0.8km</div>
+        </div>
+      </div>
+
+      <!-- Hospital Info Card -->
+      <div class="rescuing-card">
+        <div class="rescuing-card__header">
+          <span class="rescuing-card__icon">🏥</span>
+          <div class="rescuing-card__info">
+            <div class="rescuing-card__name">成都市第一人民医院急救中心</div>
+            <div class="rescuing-card__meta">三甲 · 创伤急救/胸痛中心/卒中中心</div>
+          </div>
+        </div>
+        <div class="rescuing-card__row">
+          <span>🚑 救护车</span><strong>川A·85120</strong>
+          <span style="margin-left:12px;">👨‍⚕️ 王医生</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="rescuing-actions">
+        <button class="rescuing-action-btn rescuing-action-btn--chat" onclick="enterRescueChat()">
+          <span class="rescuing-action-btn__icon">💬</span>
+          <div>
+            <div class="rescuing-action-btn__title">进入沟通群聊</div>
+            <div class="rescuing-action-btn__desc">文字+图片与医护实时沟通</div>
+          </div>
+          <span class="rescuing-action-btn__badge">新消息</span>
+        </button>
+      </div>
+
+      <!-- Incoming Call Simulation -->
+      <div class="rescuing-card" style="background:#FFF5F5;border:1px solid #FECACA;cursor:pointer;" onclick="simulateIncomingCall()">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:28px;">📹</span>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;color:var(--color-primary);">模拟：医护发起视频通话</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">王医生（成都市第一人民医院）请求视频通话</div>
+          </div>
+          <span style="color:var(--color-primary);">→</span>
+        </div>
+      </div>
+
+      <!-- Emergency Tips -->
+      <div class="rescuing-tips">
+        <div class="rescuing-tips__title">💡 等待救护车期间</div>
+        <div class="rescuing-tips__item">• 保持电话畅通，注意接听医护来电</div>
+        <div class="rescuing-tips__item">• 如有出血，用干净布料按压止血</div>
+        <div class="rescuing-tips__item">• 尽量不要移动伤者，等待专业救治</div>
+      </div>
+
+      <!-- SMS landing simulation -->
+      <div class="rescuing-card" style="background:#F0F9FF;border:1px dashed #BAE6FD;cursor:pointer;margin-bottom:20px;" onclick="document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-sms-landing').classList.add('active');">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:20px;">📱</span>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:700;color:#0369A1;">模拟：短信链接进入</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);">患者手机拨打120后，通过短信链接进入小程序</div>
+          </div>
+          <span style="color:#0369A1;">→</span>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- INCOMING CALL OVERLAY 🆕 V4 -->
+  <!-- ======================================================== -->
+  <div class="call-overlay" id="callOverlay">
+    <div class="call-overlay__bg">
+      <div class="call-overlay__pulse-ring"></div>
+      <div class="call-overlay__pulse-ring"></div>
+      <div class="call-overlay__pulse-ring"></div>
+    </div>
+    <div class="call-overlay__content">
+      <div class="call-overlay__badge">🚨 急救医护来电</div>
+      <div class="call-overlay__avatar">👨‍⚕️</div>
+      <div class="call-overlay__name">王医生</div>
+      <div class="call-overlay__org">成都市第一人民医院急救中心 · 创伤急救</div>
+      <div class="call-overlay__type">视频通话邀请</div>
+      <div class="call-overlay__actions">
+        <button class="call-overlay__btn call-overlay__btn--decline" onclick="declineCall()">
+          <div class="call-overlay__btn-icon">✕</div>
+          <span class="call-overlay__btn-label">拒绝</span>
+        </button>
+        <button class="call-overlay__btn call-overlay__btn--accept" onclick="acceptCall()">
+          <div class="call-overlay__btn-icon">📹</div>
+          <span class="call-overlay__btn-label">接听</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- RECORDS PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-records">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <span class="page-title">应急记录</span>
+      <div></div>
+    </div>
+    <div class="scroll-area" id="recordsList"></div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- FORM PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-form">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <span class="page-title">就诊信息单</span>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <div class="section-title">新建就诊信息单</div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">创伤类型</label>
+          <div class="chip-select" id="traumaChips"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">伤情描述</label>
+          <textarea class="form-input form-textarea" placeholder="请描述伤者情况、出血量、意识状态等…"></textarea>
+        </div>
+        <button class="sos-button" style="width:100%;height:44px;border-radius:10px;font-size:15px;margin-top:12px;letter-spacing:0;" onclick="toast('信息单已提交')">
+          提交信息单
+        </button>
+      </div>
+      <div class="section-title">历史记录</div>
+      <div id="formHistory"></div>
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- LOCATION PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-location">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <span class="page-title">定位共享</span>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <div class="location-map">
+        <div class="mini-map__grid" style="inset:0;position:absolute;"></div>
+        <div class="mini-map__pin mini-map__pin--user" style="left:30%;top:40%;"></div>
+        <div class="mini-map__pin mini-map__pin--org" style="left:50%;top:45%;"></div>
+        <div class="mini-map__info">
+          <span class="mini-map__info-title">📍 实时定位共享中</span>
+          <span class="mini-map__info-desc">与 成都市第一人民医院急救中心 共享定位</span>
+        </div>
+      </div>
+      <div class="location-address">📍 成都市武侯区天府大道中段688号</div>
+      <div class="location-coords">坐标: 30.5722, 104.0668</div>
+      <div class="section-title">共享状态</div>
+      <div class="location-status">
+        <div class="location-status__left">
+          <span class="location-status__icon">🟢</span>
+          <span>定位共享中 · 每3秒更新</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" checked>
+          <span class="toggle__slider"></span>
+        </label>
+      </div>
+      <div class="section-title">附近组织 (3km内)</div>
+      <div id="locationOrgs"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- AED PAGE -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-aed">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <span class="page-title">附近 AED</span>
+      <div></div>
+    </div>
+    <div class="scroll-area">
+      <div class="location-map">
+        <div class="mini-map__grid" style="inset:0;position:absolute;"></div>
+        <div style="position:absolute;left:40%;top:30%;widtd:20px;height:20px;background:#00C853;border-radius:50%;box-shadow:0 0 0 6px rgba(0,200,83,0.2);z-index:2;"></div>
+        <div style="position:absolute;left:55%;top:50%;widtd:20px;height:20px;background:#00C853;border-radius:50%;box-shadow:0 0 0 6px rgba(0,200,83,0.2);z-index:2;"></div>
+        <div style="position:absolute;left:30%;top:60%;widtd:20px;height:20px;background:#00C853;border-radius:50%;box-shadow:0 0 0 6px rgba(0,200,83,0.2);z-index:2;"></div>
+        <div class="mini-map__pin mini-map__pin--user" style="left:45%;top:55%;"></div>
+        <div class="mini-map__info">
+          <span class="mini-map__info-title">⚡ 您附近 3 台 AED 设备</span>
+          <span class="mini-map__info-desc">最近：距您 120m · 天府软件园C区一楼大厅</span>
+        </div>
+      </div>
+
+      <div class="section-title">最近 AED 设备</div>
+      <div class="card" style="border-left:3px solid #00C853;" onclick="toast('导航至天府软件园C区一楼大厅')">
+        <div class="org-card">
+          <div class="org-card__avatar" style="background:#E6F4EC;color:#00C853;">⚡</div>
+          <div class="org-card__info">
+            <span class="org-card__name">天府软件园C区一楼大厅</span>
+            <div class="org-card__meta"><span>距您 120m</span><span>·</span><span>24小时可用</span><span>·</span><span style="color:#00C853;">设备正常</span></div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:2px;">AED-2024-00159 · 最近维护: 2026-05-15</div>
+          </div>
+          <button class="org-card__call" style="background:#E6F4EC;" onclick="event.stopPropagation();toast('开始导航')">🧭</button>
+        </div>
+      </div>
+      <div class="card" style="border-left:3px solid #00C853;" onclick="toast('导航至天府大道地铁站A出口')">
+        <div class="org-card">
+          <div class="org-card__avatar" style="background:#E6F4EC;color:#00C853;">⚡</div>
+          <div class="org-card__info">
+            <span class="org-card__name">天府大道地铁站A出口</span>
+            <div class="org-card__meta"><span>距您 280m</span><span>·</span><span>06:00-23:00</span><span>·</span><span style="color:#00C853;">设备正常</span></div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:2px;">AED-2023-00872 · 最近维护: 2026-04-28</div>
+          </div>
+          <button class="org-card__call" style="background:#E6F4EC;" onclick="event.stopPropagation();toast('开始导航')">🧭</button>
+        </div>
+      </div>
+      <div class="card" style="border-left:3px solid #FF9800;" onclick="toast('AED-2024-00321 · 需更换电极片')">
+        <div class="org-card">
+          <div class="org-card__avatar" style="background:#FFF4E6;color:#FF9800;">⚠️</div>
+          <div class="org-card__info">
+            <span class="org-card__name">武侯区政务中心二楼</span>
+            <div class="org-card__meta"><span>距您 450m</span><span>·</span><span>09:00-17:00</span><span>·</span><span style="color:#FF9800;">需维护</span></div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:2px;">AED-2024-00321 · 电极片即将到期</div>
+          </div>
+          <button class="org-card__call" style="background:#FFF4E6;" onclick="event.stopPropagation();toast('开始导航')">🧭</button>
+        </div>
+      </div>
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- TEXT EMERGENCY PAGE (Hearing Impaired) — 极简设计·厦门参考 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-textCall">
+    <div class="page-header">
+      <button class="icon-btn" onclick="switchTab('home')" style="font-size:16px;">←</button>
+      <div>
+        <span class="page-title">听障人士呼救</span>
+        <span class="page-subtitle">无需语音 · 文字 + 图片呼救</span>
+      </div>
+      <div></div>
+    </div>
+    <div class="scroll-area" style="display:flex;flex-direction:column;">
+
+      <!-- 定位态 — 一行搞定 -->
+      <div class="hearing-loc-strip">
+        <span>📍</span> 已自动定位 · <strong>武侯区天府大道中段</strong>
+      </div>
+
+      <!-- 核心呼救按钮 — 最大最醒目 -->
+      <button class="hearing-main-btn" onclick="sendTextEmergency()">
+        <span class="hearing-main-btn__icon">📤</span>
+        <span class="hearing-main-btn__label">立即呼叫 120</span>
+        <span class="hearing-main-btn__hint">自动同步定位与健康档案至调度中心</span>
+      </button>
+
+      <!-- 快捷场景 — 4个最常用 -->
+      <div class="hearing-scene-label">或者，快速选择一个场景：</div>
+      <div class="hearing-scene-grid">
+        <button class="hearing-scene-card" onclick="sendTextEmergencyWithScene('🚗 交通事故', '我在路上发生了交通事故，需要救护车')">
+          <span class="hearing-scene-card__icon">🚗</span>
+          <span class="hearing-scene-card__name">交通事故</span>
+        </button>
+        <button class="hearing-scene-card" onclick="sendTextEmergencyWithScene('🦴 摔倒骨折', '有人摔倒了，疑似骨折，请快来')">
+          <span class="hearing-scene-card__icon">🦴</span>
+          <span class="hearing-scene-card__name">摔倒骨折</span>
+        </button>
+        <button class="hearing-scene-card" onclick="sendTextEmergencyWithScene('❤️ 心脏不适', '有人心脏不舒服，需要急救')">
+          <span class="hearing-scene-card__icon">❤️</span>
+          <span class="hearing-scene-card__name">心脏不适</span>
+        </button>
+        <button class="hearing-scene-card" onclick="sendTextEmergencyWithScene('😵 突然晕厥', '有老人突然晕倒了，请快来')">
+          <span class="hearing-scene-card__icon">😵</span>
+          <span class="hearing-scene-card__name">突然晕厥</span>
+        </button>
+      </div>
+
+      <!-- 自定义输入 — 可折叠 -->
+      <button class="hearing-custom-toggle" onclick="toggleCustomInput()" id="hearingCustomToggle">
+        <span>✏️ 自定义描述伤情（可选）</span>
+        <span class="hearing-custom-toggle__arrow">›</span>
+      </button>
+      <div class="hearing-custom-wrap" id="hearingCustomWrap" style="display:none;">
+        <textarea class="hearing-custom-textarea" id="emergencyText" placeholder="用文字描述受伤部位、出血量、意识状态…" maxlength="300"></textarea>
+        <div class="hearing-custom__footer">
+          <button class="hearing-custom__photo" onclick="toast('📷 请拍摄伤情照片')">🖼 上传照片</button>
+          <span class="hearing-custom__count" id="hearingCharCount">0/300</span>
+        </div>
+      </div>
+
+      <!-- 底部说明 -->
+      <div class="hearing-footer-note">
+        发送后 120 调度员将通过<strong>文字消息</strong>与您沟通
+      </div>
+
+      <div class="bottom-spacer"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- HEARING CHAT PAGE — 听障人士与120调度员文字沟通 -->
+  <!-- ======================================================== -->
+  <div class="page" id="page-hearing-chat">
+    <!-- 顶部状态栏 -->
+    <div class="hchat-header">
+      <button class="hchat-header__back" onclick="switchTab('home')">←</button>
+      <div class="hchat-header__info">
+        <div class="hchat-header__title">🏥 120 调度中心</div>
+        <div class="hchat-header__status" id="hchatStatus">
+          <span class="hchat-status-dot"></span>文字沟通中 · 定位已同步
+        </div>
+      </div>
+      <button class="hchat-header__call" onclick="toast('已为您转接人工调度员')">📞</button>
+    </div>
+
+    <!-- 救援进度卡片 -->
+    <div class="hchat-progress" id="hchatProgress">
+      <div class="hchat-progress__step done">
+        <span class="hchat-progress__icon">✓</span>
+        <span class="hchat-progress__label">已受理</span>
+      </div>
+      <div class="hchat-progress__line done"></div>
+      <div class="hchat-progress__step active">
+        <span class="hchat-progress__icon">🚑</span>
+        <span class="hchat-progress__label">派车中</span>
+      </div>
+      <div class="hchat-progress__line"></div>
+      <div class="hchat-progress__step">
+        <span class="hchat-progress__icon">📍</span>
+        <span class="hchat-progress__label">赶往现场</span>
+      </div>
+      <div class="hchat-progress__line"></div>
+      <div class="hchat-progress__step">
+        <span class="hchat-progress__icon">🏥</span>
+        <span class="hchat-progress__label">到达</span>
+      </div>
+    </div>
+
+    <!-- 消息区域 -->
+    <div class="hchat-messages" id="hchatMessages"></div>
+
+    <!-- 快捷回复 -->
+    <div class="hchat-quick-replies" id="hchatQuickReplies">
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('我在🏠室内')">🏠 室内</button>
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('我在🌳室外路边')">🌳 室外路边</button>
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('伤者在🩸出血')">🩸 出血</button>
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('伤者😵昏迷了')">😵 昏迷</button>
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('请快点来❗')">❗ 请快点来</button>
+      <button class="hchat-quick-chip" onclick="hchatSendQuick('好的，收到')">👍 收到</button>
+    </div>
+
+    <!-- 输入栏 -->
+    <div class="hchat-input-bar">
+      <button class="hchat-input-bar__btn" onclick="toast('📷 发送伤情照片')">🖼</button>
+      <input class="hchat-input-bar__input" id="hchatInput" placeholder="输入文字与120沟通…" onkeydown="if(event.key==='Enter')hchatSend()">
+      <button class="hchat-input-bar__send" onclick="hchatSend()">发送</button>
+    </div>
+  </div>
+
+  <!-- ORG DETAIL PAGE -->
+  <!-- ======================================================== -->
+  <div class="org-detail-page" id="orgDetail">
+    <div class="detail-header">
+      <button class="detail-header__back" onclick="closeOrgDetail()">←</button>
+      <span class="detail-header__title">组织详情</span>
+    </div>
+    <div class="detail-content" id="orgDetailContent"></div>
+  </div>
+
+  <!-- ===== SOS Modal ===== -->
+  <div class="modal-overlay" id="sosModal">
+    <div class="modal">
+      <h3>🚨 紧急呼叫确认</h3>
+      <p>是否拨打最近的急救组织？<br>也可直接拨打 120</p>
+      <button class="btn btn--primary" onclick="callNearest();closeSOS()">📞 呼叫最近组织</button>
+      <button class="btn btn--secondary" onclick="toast('已拨打 120');closeSOS()">🏥 拨打 120</button>
+      <button class="btn btn--secondary" onclick="closeSOS()">取消</button>
+    </div>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ======================================================== -->
+  <!-- TAB BAR -->
+  <!-- ======================================================== -->
+  <!-- ===== SOS PANEL OVERLAY 🆕 V4 ===== -->
+  <div class="sos-panel-overlay" id="sosPanel">
+    <div class="sos-panel">
+      <!-- Handle bar -->
+      <div class="sos-panel__handle"><div class="sos-panel__handle-bar"></div></div>
+
+      <!-- Step 1: Select who -->
+      <div id="sosStep1">
+        <div class="sos-panel__title">请选择呼救对象</div>
+        <div class="sos-panel__subtitle">系统将根据选择自动调取对应信息</div>
+
+        <div class="sos-panel__modes">
+          <div class="sos-mode-card" onclick="sosSelectMode('self')">
+            <div class="sos-mode-card__icon" style="background:linear-gradient(135deg,#FEE2E2,#FECACA);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <div class="sos-mode-card__info">
+              <div class="sos-mode-card__name">为自己呼救</div>
+              <div class="sos-mode-card__desc">自动调取本人健康档案 + GPS 定位</div>
+            </div>
+            <span class="sos-mode-card__arrow">›</span>
+          </div>
+
+          <div class="sos-mode-card" onclick="sosSelectMode('family')">
+            <div class="sos-mode-card__icon" style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M3 20c0-3 2.5-5.5 6-5.5"/><path d="M11 20c0-3 2.5-5.5 6-5.5"/><circle cx="12" cy="14" r="3"/></svg>
+            </div>
+            <div class="sos-mode-card__info">
+              <div class="sos-mode-card__name">为亲友呼救</div>
+              <div class="sos-mode-card__desc">选择预存亲友档案 · 含病史/过敏史/地址</div>
+            </div>
+            <span class="sos-mode-card__arrow">›</span>
+          </div>
+
+          <div class="sos-mode-card" onclick="sosSelectMode('other')">
+            <div class="sos-mode-card__icon" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="4"/><circle cx="18" cy="8" r="4"/><path d="M2 20c0-4 3-7 6-7"/><path d="M12 20c0-4 3-7 6-7"/><circle cx="10" cy="14" r="2"/></svg>
+            </div>
+            <div class="sos-mode-card__info">
+              <div class="sos-mode-card__name">为他人呼救</div>
+              <div class="sos-mode-card__desc">路遇他人受伤 · 确认定位 · 一键拨通 120 · 口述伤情</div>
+            </div>
+            <span class="sos-mode-card__arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Confirm location -->
+      <div id="sosStep2" style="display:none;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <button class="sos-back-btn" onclick="sosBackToStep1()">←</button>
+          <div class="sos-panel__title" style="margin-bottom:0;">确认呼救位置</div>
+        </div>
+        <div class="sos-panel__subtitle" id="sosModeLabel"></div>
+
+        <!-- Map preview -->
+        <div class="sos-location-card">
+          <div class="sos-location-card__map">
+            <div class="sos-location-card__grid"></div>
+            <div class="sos-location-card__pin"></div>
+            <div class="sos-location-card__pulse"></div>
+          </div>
+          <div class="sos-location-card__info">
+            <div class="sos-location-card__address" id="sosLocText">📍 成都市武侯区天府大道中段</div>
+            <div class="sos-location-card__meta">GPS 精度 ≤10m · 高德地图定位</div>
+          </div>
+          <button class="sos-location-card__refresh" onclick="toast('定位已刷新')">🔄 刷新定位</button>
+        </div>
+
+        <!-- Quick address edit -->
+        <div class="sos-addr-edit">
+          <input class="sos-addr-input" type="text" placeholder="补充详细地址（如：3栋2单元501室）" id="sosAddrDetail">
+        </div>
+
+        <!-- Patient phone — only for "为他人呼救" -->
+        <div class="sos-addr-edit" id="sosPatientPhoneWrap" style="display:none;">
+          <input class="sos-addr-input" type="tel" placeholder="伤者手机号（选填，便于120联系伤者）" id="sosPatientPhone" maxlength="11">
+        </div>
+
+        <button class="sos-confirm-btn" id="sosConfirmBtn" onclick="sosConfirmRescue()">
+          <span>🚨</span> 确认呼救 120
+        </button>
+        <div class="sos-confirm-hint" id="sosConfirmHint">点击后将自动拨打 120 并同步定位与档案至调度中心</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="switchTab('home')">
+      <span class="tab-item__icon">🏠</span>首页
+    </button>
+    <button class="tab-item" onclick="switchTab('emergency')">
+      <span class="tab-item__icon">🚑</span>附近应急组织
+    </button>
+    <button class="tab-item" onclick="switchTab('videos')">
+      <span class="tab-item__icon">🎬</span>教学
+    </button>
+    <button class="tab-item" onclick="switchTab('profile')">
+      <span class="tab-item__icon">👤</span>我的
+    </button>
+  </div>
+</div>
+
+<script>
+// ===== MOCK DATA =====
+const orgs = [
+  { id:'org_001', name:'成都市第一人民医院急救中心', type:'三甲医院', phone:'028-85311120', distance:0.8, address:'成都市高新区万象北路18号', qualifications:['创伤急救','胸痛中心','卒中中心'], level:'三甲', members:42, responseRate:98.5, avgResponseTime:'3分钟', isOpen:true },
+  { id:'org_002', name:'成都急救指挥中心', type:'120指挥中心', phone:'120', distance:1.5, address:'成都市青羊区人民南路一段', qualifications:['综合急救调度','院前急救'], level:'市级', members:120, responseRate:99.2, avgResponseTime:'2分钟', isOpen:true },
+  { id:'org_003', name:'华西医院急诊科', type:'三甲医院', phone:'028-85422114', distance:2.3, address:'成都市武侯区国学巷37号', qualifications:['创伤急救','烧伤救治','中毒救治'], level:'三甲', members:85, responseRate:97.8, avgResponseTime:'5分钟', isOpen:true },
+  { id:'org_004', name:'成都市第二人民医院急救站', type:'三甲医院', phone:'028-86756431', distance:2.8, address:'成都市锦江区庆云南街10号', qualifications:['创伤急救','心脑血管急救'], level:'三甲', members:36, responseRate:96.3, avgResponseTime:'6分钟', isOpen:true }
+];
+
+const chats = [
+  { id:'chat_001', type:'group', name:'成都市第一人民医院急救群', orgId:'org_001', lastMsg:'已收到就诊信息单，请保持电话畅通', lastTime:'14:32', unread:3, members:8 },
+  { id:'chat_002', type:'private', name:'王医生（急救中心）', orgId:'org_001', lastMsg:'请保持平躺，不要移动伤者', lastTime:'14:31', unread:1, members:2 },
+  { id:'chat_003', type:'private', name:'张护士（华西急诊）', orgId:'org_003', lastMsg:'好的，我们已出发，预计5分钟到达', lastTime:'昨天 16:20', unread:0, members:2 }
+];
+
+const chatMessages = {
+  chat_001: [
+    { from:'system', text:'群聊已创建 — 成都市第一人民医院急救中心', time:'14:28', type:'system' },
+    { from:'me', text:'我这里有伤员，右小腿骨折出血', time:'14:29' },
+    { from:'other', sender:'王医生', text:'收到，请拍一张伤口照片发过来', time:'14:30' },
+    { from:'me', text:'已收到就诊信息单，请保持电话畅通', time:'14:32' },
+    { from:'other', sender:'王医生', text:'请保持平躺，不要移动伤者。我们的急救车已经出发，预计5分钟到达。已推送给您<止血指导>方案。', time:'14:31', type:'template', template:'止血指导' }
+  ],
+  chat_002: [
+    { from:'other', sender:'王医生', text:'您好，我是急救中心的王医生', time:'14:29' },
+    { from:'me', text:'王医生你好，伤者现在右腿在流血', time:'14:30' },
+    { from:'other', sender:'王医生', text:'请保持平躺，不要移动伤者', time:'14:31' }
+  ],
+  chat_003: [
+    { from:'other', sender:'张护士', text:'您好，华西急诊已接到您的呼叫', time:'昨天 16:18' },
+    { from:'me', text:'好的，我们在天府大道中段', time:'昨天 16:19' },
+    { from:'other', sender:'张护士', text:'好的，我们已出发，预计5分钟到达', time:'昨天 16:20' }
+  ]
+};
+
+const videos = [
+  { id:'v_001', title:'创伤止血 — 加压包扎法', category:'创伤急救', duration:125, views:12580, desc:'适用于四肢外伤出血的加压包扎止血方法。', collected:true },
+  { id:'v_002', title:'骨折固定与搬运技巧', category:'创伤急救', duration:180, views:8920, desc:'骨折现场临时固定方法及安全搬运注意事项。', collected:false },
+  { id:'v_003', title:'心肺复苏（CPR）完整流程', category:'心脑血管急症', duration:165, views:35600, desc:'成人徒手心肺复苏标准操作流程。', collected:true },
+  { id:'v_004', title:'溺水上岸急救处理', category:'溺水急救', duration:90, views:6700, desc:'溺水者上岸后的初步评估与急救处理。', collected:false },
+  { id:'v_005', title:'海姆立克急救法（成人版）', category:'异物卡喉', duration:60, views:21300, desc:'成人气道异物梗阻的海姆立克急救手法。', collected:true },
+  { id:'v_006', title:'烧烫伤应急处理五步骤', category:'烧烫伤', duration:75, views:9800, desc:'冲、脱、泡、盖、送五步骤详解。', collected:false },
+  { id:'v_007', title:'脑血管意外早期识别与急救', category:'心脑血管急症', duration:150, views:11200, desc:'脑卒中FAST识别法及现场急救措施。', collected:false },
+  { id:'v_008', title:'突发晕厥的现场处置', category:'突发晕厥', duration:95, views:5400, desc:'晕厥的常见原因判断及现场急救流程。', collected:false }
+];
+
+const categories = [
+  { key:'all', name:'全部' }, { key:'创伤急救', name:'创伤急救' },
+  { key:'心脑血管急症', name:'心脑血管' }, { key:'溺水急救', name:'溺水急救' },
+  { key:'异物卡喉', name:'异物卡喉' }, { key:'烧烫伤', name:'烧烫伤' },
+  { key:'突发晕厥', name:'突发晕厥' }
+];
+
+const records = [
+  { type:'定位共享', title:'定位实时共享', detail:'与成都市第一人民医院共享定位 24 分钟', time:'2026-06-07 14:28', icon:'📍' },
+  { type:'呼叫', title:'紧急呼叫', detail:'拨打 120 急救电话，通话时长 2 分 15 秒', time:'2026-06-07 14:27', icon:'📞' },
+  { type:'消息', title:'群聊沟通', detail:'与急救群聊发送 5 条消息，含 1 张伤情图片', time:'2026-06-07 14:28', icon:'💬' },
+  { type:'就诊单', title:'就诊信息单提交', detail:'提交创伤就诊信息单（外伤+骨折）', time:'2026-06-07 14:30', icon:'📋' },
+  { type:'定位共享', title:'定位实时共享', detail:'与华西医院急诊科共享定位 18 分钟', time:'2026-06-06 16:10', icon:'📍' }
+];
+
+const traumaTypes = ['外伤','骨折','烧伤','烫伤','切割伤','坠落伤','挤压伤','穿刺伤','撕脱伤','电击伤'];
+
+let activeTab = 'home';
+let activeCategory = 'all';
+let activeChatId = null;
+
+// ===== INIT =====
+function init() {
+  renderOrgList();
+  renderEmergencyOrgList();
+  renderChatList();
+  renderVideoCategories();
+  renderVideos();
+  renderRecords();
+  renderFormHistory();
+  renderTraumaChips();
+  renderLocationOrgs();
+}
+init();
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + tab);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const tabBtns = document.querySelectorAll('.tab-item');
+  const tabMap = { home:0, emergency:1, videos:2, profile:3, records:null, form:null, location:null };
+  if (tabMap[tab] !== null && tabMap[tab] !== undefined) tabBtns[tabMap[tab]].classList.add('active');
+  if (['records','form','location'].includes(tab)) {
+    tabBtns.forEach(t => t.classList.remove('active'));
+  }
+  document.getElementById('chatDetail').classList.remove('open');
+  document.getElementById('orgDetail').classList.remove('open');
+}
+
+// ===== ORG LIST (Home page mini list — kept for compatibility) =====
+function renderOrgList() {
+  const el = document.getElementById('orgList');
+  if (!el) return;
+  el.innerHTML = orgs.map(o => `
+    <div class="card" onclick="openDetail('${o.id}')">
+      <div class="org-card">
+        <div class="org-card__avatar">${o.name[0]}</div>
+        <div class="org-card__info">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="org-card__name">${o.name}</span>
+          </div>
+          <div class="org-card__meta">
+            <span>${o.level}</span><span>·</span>
+            <span>距您 ${o.distance}km</span><span>·</span>
+            <span>响应率 ${o.responseRate}%</span>
+          </div>
+          <div class="org-card__tags">
+            ${o.qualifications.map(q => `<span class="tag tag--red">${q}</span>`).join('')}
+          </div>
+        </div>
+        <span class="org-card__distance">${o.distance}km</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== EMERGENCY ORG LIST (独立Tab页面) =====
+function renderEmergencyOrgList() {
+  const el = document.getElementById('emergencyOrgList');
+  if (!el) return;
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px;">
+      <span style="font-size:12px;color:var(--color-text-secondary);">共找到 <strong>${orgs.length}</strong> 个应急组织 · 3公里内</span>
+      <span style="font-size:11px;color:var(--color-text-tertiary);">按距离排序</span>
+    </div>
+  ` + orgs.map(o => `
+    <div class="card" onclick="openDetail('${o.id}')">
+      <div class="org-card">
+        <div class="org-card__avatar">${o.name[0]}</div>
+        <div class="org-card__info">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="org-card__name">${o.name}</span>
+            <span class="org-card__distance">${o.distance}km</span>
+          </div>
+          <div class="org-card__meta">
+            <span>${o.level}</span><span>·</span>
+            <span>响应率 ${o.responseRate}%</span><span>·</span>
+            <span>${o.avgResponseTime}</span>
+          </div>
+          <div class="org-card__tags">
+            ${o.qualifications.map(q => `<span class="tag tag--red">${q}</span>`).join('')}
+          </div>
+          <div class="org-card__phone-row" onclick="event.stopPropagation(); callOrg('${o.phone}', '${o.name}')">
+            <span class="org-card__phone-icon">📞</span>
+            <span class="org-card__phone-label">急诊科24小时专线</span>
+            <span class="org-card__phone-num">${o.phone}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== ORG DETAIL =====
+function openDetail(orgId) {
+  const org = orgs.find(o => o.id === orgId);
+  if (!org) return;
+  document.getElementById('orgDetailContent').innerHTML = `
+    <div class="detail-org-name">${org.name}</div>
+    <div class="detail-org-tags">
+      ${org.qualifications.map(q => `<span class="tag tag--red">${q}</span>`).join('')}
+    </div>
+    <div class="detail-org-info">
+      <div class="detail-org-info__row"><span class="detail-org-info__label">类型</span><span>${org.type}</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">等级</span><span>${org.level}</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">距离</span><span>${org.distance}km</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">地址</span><span>${org.address}</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">急诊科24小时专线</span><span style="font-weight:700;color:#059669;">${org.phone}</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">急救人员</span><span>${org.members}人</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">响应率</span><span>${org.responseRate}%</span></div>
+      <div class="detail-org-info__row"><span class="detail-org-info__label">平均响应</span><span>${org.avgResponseTime}</span></div>
+    </div>
+    <button class="sos-button" style="width:100%;height:48px;border-radius:10px;font-size:15px;letter-spacing:0;margin-top:8px;" onclick="callOrg('${org.phone}', '${org.name}')">
+      📞 拨打急诊科24小时专线
+    </button>
+  `;
+  document.getElementById('orgDetail').classList.add('open');
+}
+function closeOrgDetail() { document.getElementById('orgDetail').classList.remove('open'); }
+
+// ===== SOS =====
+function showSOS() { document.getElementById('sosModal').classList.add('show'); }
+function closeSOS() { document.getElementById('sosModal').classList.remove('show'); }
+function callNearest() {
+  const nearest = orgs[0];
+  toast('已拨打 ' + nearest.phone + '（' + nearest.name + '）');
+}
+function callOrg(phone, name) {
+  toast('📞 正在拨打 ' + name + '\n急诊科24小时专线：' + phone);
+}
+
+// ===== CHAT =====
+function renderChatList() {
+  document.getElementById('chatList').innerHTML = chats.map(c => `
+    <div class="card" onclick="openChat('${c.id}')">
+      <div class="chat-card">
+        <div class="chat-card__avatar">${c.name[0]}</div>
+        <div class="chat-card__info">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="chat-card__name">${c.name}</span>
+          </div>
+          <div class="chat-card__last">${c.lastMsg}</div>
+        </div>
+        <div class="chat-card__meta">
+          <div class="chat-card__time">${c.lastTime}</div>
+          ${c.unread > 0 ? `<span class="chat-card__unread">${c.unread}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function openChat(chatId) {
+  activeChatId = chatId;
+  const chat = chats.find(c => c.id === chatId);
+  if (!chat) return;
+  chat.unread = 0;
+  renderChatList();
+  document.getElementById('chatDetailName').textContent = chat.name;
+  document.getElementById('chatMessages').innerHTML = renderChatMessagesHTML(chatId);
+  document.getElementById('chatDetail').classList.add('open');
+  setTimeout(() => {
+    const msgsEl = document.getElementById('chatMessages');
+    if (msgsEl) msgsEl.scrollTop = msgsEl.scrollHeight;
+  }, 100);
+}
+function renderChatMessages() {
+  const el = document.getElementById('chatMessages');
+  if (el && activeChatId) el.innerHTML = renderChatMessagesHTML(activeChatId);
+  setTimeout(() => { if (el) el.scrollTop = el.scrollHeight; }, 50);
+}
+function renderChatMessagesHTML(chatId) {
+  const msgs = chatMessages[chatId] || [];
+  return msgs.map(m => {
+    if (m.type === 'system') return `<div class="chat-msg chat-msg--system"><div class="chat-msg__bubble">${m.text}</div><div class="chat-msg__time">${m.time}</div></div>`;
+    if (m.type === 'template') return `<div class="chat-msg chat-msg--other"><div class="chat-msg__sender">👨‍⚕️ ${m.sender}</div><div class="chat-msg__bubble">${m.text}<div class="chat-msg__template">${m.template}</div></div><div class="chat-msg__time">${m.time}</div></div>`;
+    if (m.from === 'me') return `<div class="chat-msg chat-msg--me"><div class="chat-msg__bubble">${m.text}</div><div class="chat-msg__time">${m.time}</div></div>`;
+    return `<div class="chat-msg chat-msg--other"><div class="chat-msg__sender">👨‍⚕️ ${m.sender}</div><div class="chat-msg__bubble">${m.text}</div><div class="chat-msg__time">${m.time}</div></div>`;
+  }).join('');
+}
+function closeChat() {
+  activeChatId = null;
+  document.getElementById('chatDetail').classList.remove('open');
+  // Return to rescuing page if we came from there
+  if (document.getElementById('page-rescuing').classList.contains('active')) return;
+  switchTab('home');
+}
+function sendMsg() {
+  if (!activeChatId) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const msg = { from:'me', text, time };
+  if (!chatMessages[activeChatId]) chatMessages[activeChatId] = [];
+  chatMessages[activeChatId].push(msg);
+  const chat = chats.find(c => c.id === activeChatId);
+  if (chat) { chat.lastMsg = text; chat.lastTime = time; }
+  input.value = '';
+  renderChatMessages();
+  renderChatList();
+}
+function sendTemplateMsg(text) {
+  if (!activeChatId) return;
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const msg = { from:'me', text, time };
+  if (!chatMessages[activeChatId]) chatMessages[activeChatId] = [];
+  chatMessages[activeChatId].push(msg);
+  const chat = chats.find(c => c.id === activeChatId);
+  if (chat) { chat.lastMsg = text; chat.lastTime = time; }
+  renderChatMessages();
+  renderChatList();
+}
+
+// ===== VIDEOS =====
+function renderVideoCategories() {
+  document.getElementById('videoCategories').innerHTML = categories.map(c => `
+    <button class="category-chip ${c.key === activeCategory ? 'category-chip--active' : ''}"
+      onclick="setCategory('${c.key}')">${c.name}</button>
+  `).join('');
+}
+function setCategory(key) {
+  activeCategory = key;
+  renderVideoCategories();
+  renderVideos();
+}
+function filterVideos() {
+  renderVideos();
+}
+function renderVideos() {
+  const q = (document.getElementById('videoSearch').value || '').toLowerCase();
+  let list = activeCategory === 'all' ? videos : videos.filter(v => v.category === activeCategory);
+  if (q) list = list.filter(v => v.title.toLowerCase().includes(q));
+  document.getElementById('videoGrid').innerHTML = list.length === 0 ? '<div class="empty-state"><span class="empty-state__icon">🎬</span><span class="empty-state__text">暂无匹配视频</span></div>' :
+    list.map(v => `
+    <div class="video-card" onclick="playVideo('${v.id}')">
+      <div class="video-card__thumb">
+        🎬<span class="video-card__duration">${Math.floor(v.duration/60)}:${String(v.duration%60).padStart(2,'0')}</span>
+      </div>
+      <div class="video-card__info">
+        <div class="video-card__title">${v.title}</div>
+        <div class="video-card__meta">${v.category} · ${(v.views/10000).toFixed(1)}万次观看</div>
+      </div>
+    </div>
+  `).join('');
+}
+function playVideo(vid) {
+  const v = videos.find(x => x.id === vid);
+  if (v) toast('▶ 正在播放: ' + v.title + '\n时长: ' + Math.floor(v.duration/60) + '分' + (v.duration%60) + '秒');
+}
+
+// ===== RECORDS =====
+function renderRecords() {
+  document.getElementById('recordsList').innerHTML = records.map(r => `
+    <div class="record-item">
+      <span class="record-item__icon">${r.icon}</span>
+      <div class="record-item__content">
+        <div class="record-item__title">${r.title}</div>
+        <div class="record-item__detail">${r.detail}</div>
+        <div class="record-item__time">${r.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== FORM =====
+function renderFormHistory() {
+  document.getElementById('formHistory').innerHTML = `
+    <div class="card"><div class="org-card__info"><span style="font-weight:600;">外伤 + 骨折</span><br><span style="font-size:11px;color:var(--color-text-secondary);">右小腿开放性骨折，出血量中等 · 已提交至成都市第一人民医院</span><br><span style="font-size:10px;color:var(--color-text-tertiary);">2026-06-07 14:30</span></div></div>
+    <div class="card"><div class="org-card__info"><span style="font-weight:600;">烧伤</span><br><span style="font-size:11px;color:var(--color-text-secondary);">右手前臂二度烫伤，面积约5% · 已提交至华西医院急诊科</span><br><span style="font-size:10px;color:var(--color-text-tertiary);">2026-06-06 09:15</span></div></div>
+  `;
+}
+function renderTraumaChips() {
+  document.getElementById('traumaChips').innerHTML = traumaTypes.map(t => `
+    <span class="chip-option" onclick="this.classList.toggle('selected')">${t}</span>
+  `).join('');
+}
+
+// ===== LOCATION =====
+function renderLocationOrgs() {
+  document.getElementById('locationOrgs').innerHTML = orgs.map(o => `
+    <div class="card" onclick="openDetail('${o.id}')">
+      <div class="org-card">
+        <div class="org-card__avatar">${o.name[0]}</div>
+        <div class="org-card__info">
+          <span class="org-card__name">${o.name}</span>
+          <div class="org-card__meta"><span>${o.distance}km</span><span>·</span><span>${o.address}</span></div>
+          <div class="org-card__phone-row" onclick="event.stopPropagation(); callOrg('${o.phone}', '${o.name}')">
+            <span class="org-card__phone-icon">📞</span>
+            <span class="org-card__phone-label">急诊科24小时专线</span>
+            <span class="org-card__phone-num">${o.phone}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== LOCATION TOGGLE =====
+function toggleLocation(cb) {
+  document.getElementById('locStatus').textContent = cb.checked ? '已开启 · 每3秒更新' : '已关闭';
+}
+
+// ===== TEXT EMERGENCY =====
+function setEmergencyText(text) {
+  const el = document.getElementById('emergencyText');
+  if (el) el.value = text;
+}
+
+// 场景卡片直接呼救 — 不需要再填文字
+function sendTextEmergencyWithScene(sceneName, sceneText) {
+  enterHearingChat('【' + sceneName + '】' + sceneText);
+}
+
+// 折叠/展开自定义输入
+function toggleCustomInput() {
+  const wrap = document.getElementById('hearingCustomWrap');
+  const toggle = document.getElementById('hearingCustomToggle');
+  if (!wrap || !toggle) return;
+  const isOpen = wrap.style.display === 'block';
+  wrap.style.display = isOpen ? 'none' : 'block';
+  toggle.classList.toggle('open', !isOpen);
+}
+// ===== HEARING CHAT — 听障人士文字沟通 =====
+let hchatMessages = [];
+function initHchat() {
+  const now = new Date();
+  const t = () => {
+    const n = new Date();
+    return n.getHours().toString().padStart(2,'0') + ':' + n.getMinutes().toString().padStart(2,'0');
+  };
+  hchatMessages = [
+    { from:'system', text:'📨 文字呼救已发送 · 定位已同步至 120 调度中心', time:t() },
+    { from:'system', text:'👩‍⚕️ 调度员已接入，请用文字描述伤情', time:t() },
+    { from:'other', sender:'120调度员', text:'您好，这里是 120 调度中心。已收到您的文字呼救和定位信息。请问伤者目前什么情况？', time:t(), badge:'调度中心' },
+  ];
+}
+function enterHearingChat(userText) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-hearing-chat').classList.add('active');
+  initHchat();
+  // Add user's emergency text as first message
+  if (userText) {
+    const now = new Date();
+    const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    hchatMessages.push({ from:'me', text: userText, time: t });
+  }
+  renderHchatMessages();
+  // Simulate dispatcher reply after 1.5s
+  setTimeout(() => {
+    const t2 = new Date();
+    hchatMessages.push({
+      from:'other', sender:'120调度员', badge:'调度中心',
+      text:'收到。请保持冷静，救护车正在安排中。能否告诉我伤者的意识状态和出血情况？另外请确认您的位置是否准确。',
+      time: t2.getHours().toString().padStart(2,'0') + ':' + t2.getMinutes().toString().padStart(2,'0')
+    });
+    renderHchatMessages();
+  }, 1500);
+  // Simulate ambulance dispatch after 3s
+  setTimeout(() => {
+    const t3 = new Date();
+    hchatMessages.push({
+      from:'system',
+      text:'🚑 救护车已派出 · 成都市第一人民医院急救中心 · 预计 5 分钟到达',
+      time: t3.getHours().toString().padStart(2,'0') + ':' + t3.getMinutes().toString().padStart(2,'0')
+    });
+    renderHchatMessages();
+    // Update progress bar
+    const progress = document.getElementById('hchatProgress');
+    if (progress) {
+      progress.innerHTML = `
+        <div class="hchat-progress__step done"><span class="hchat-progress__icon">✓</span><span class="hchat-progress__label">已受理</span></div>
+        <div class="hchat-progress__line done"></div>
+        <div class="hchat-progress__step done"><span class="hchat-progress__icon">🚑</span><span class="hchat-progress__label">已派车</span></div>
+        <div class="hchat-progress__line active-line"></div>
+        <div class="hchat-progress__step active"><span class="hchat-progress__icon">📍</span><span class="hchat-progress__label">赶往现场</span></div>
+        <div class="hchat-progress__line"></div>
+        <div class="hchat-progress__step"><span class="hchat-progress__icon">🏥</span><span class="hchat-progress__label">到达</span></div>
+      `;
+    }
+  }, 3000);
+}
+function renderHchatMessages() {
+  const el = document.getElementById('hchatMessages');
+  if (!el) return;
+  el.innerHTML = hchatMessages.map(m => {
+    if (m.from === 'system') return `<div class="hchat-msg hchat-msg--system"><div class="hchat-msg__bubble">${m.text}</div><div class="hchat-msg__time">${m.time}</div></div>`;
+    if (m.from === 'me') return `<div class="hchat-msg hchat-msg--me"><div class="hchat-msg__bubble">${m.text}</div><div class="hchat-msg__time">${m.time}</div></div>`;
+    return `<div class="hchat-msg hchat-msg--other"><div class="hchat-msg__sender">🏥 ${m.sender}<span class="hchat-msg__sender-badge">${m.badge||'调度中心'}</span></div><div class="hchat-msg__bubble">${m.text}</div><div class="hchat-msg__time">${m.time}</div></div>`;
+  }).join('');
+  setTimeout(() => { if (el) el.scrollTop = el.scrollHeight; }, 50);
+}
+function hchatSend() {
+  const input = document.getElementById('hchatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  hchatMessages.push({ from:'me', text, time: t });
+  input.value = '';
+  renderHchatMessages();
+  // Simulate dispatcher response
+  const replies = [
+    '好的，信息已记录。请保持当前位置不要移动。',
+    '收到，救护车已经在路上，请耐心等待。',
+    '明白，已通知急救人员做好准备。如有变化请随时告诉我。',
+  ];
+  setTimeout(() => {
+    const rt = new Date();
+    hchatMessages.push({
+      from:'other', sender:'120调度员', badge:'调度中心',
+      text: replies[Math.floor(Math.random() * replies.length)],
+      time: rt.getHours().toString().padStart(2,'0') + ':' + rt.getMinutes().toString().padStart(2,'0')
+    });
+    renderHchatMessages();
+  }, 1200);
+}
+function hchatSendQuick(text) {
+  document.getElementById('hchatInput').value = text;
+  hchatSend();
+}
+
+// Updated sendTextEmergency — now enters the chat interface
+function sendTextEmergency() {
+  const text = document.getElementById('emergencyText').value.trim();
+  if (!text) { toast('请输入伤情描述'); return; }
+  document.getElementById('emergencyText').value = '';
+  document.getElementById('hearingCharCount').textContent = '0/500';
+  enterHearingChat(text);
+}
+
+// ===== V4: SOS PANEL =====
+let sosSelectedMode = null;
+function openSOSPanel() {
+  sosSelectedMode = null;
+  document.getElementById('sosStep1').style.display = 'block';
+  document.getElementById('sosStep2').style.display = 'none';
+  document.getElementById('sosPanel').classList.add('show');
+}
+function closeSOSPanel() {
+  document.getElementById('sosPanel').classList.remove('show');
+}
+function sosSelectMode(mode) {
+  sosSelectedMode = mode;
+  const labels = { self: '为自己呼救 · 本人档案', family: '为亲友呼救 · 亲友档案', other: '为他人呼救 · 现场填写' };
+  const hints = {
+    self: '点击后将自动拨打 120 并同步本人档案与定位至调度中心',
+    family: '点击后将自动拨打 120 并同步亲友档案与定位至调度中心',
+    other: '点击后将自动拨打 120 并同步定位至调度中心 · 伤情可电话口述'
+  };
+  document.getElementById('sosModeLabel').textContent = labels[mode] || '';
+  document.getElementById('sosConfirmHint').textContent = hints[mode] || hints.other;
+  // 只有"为他人呼救"才显示伤者手机号输入
+  document.getElementById('sosPatientPhoneWrap').style.display = mode === 'other' ? 'block' : 'none';
+  document.getElementById('sosPatientPhone').value = '';
+  document.getElementById('sosStep1').style.display = 'none';
+  document.getElementById('sosStep2').style.display = 'block';
+}
+function sosBackToStep1() {
+  document.getElementById('sosStep2').style.display = 'none';
+  document.getElementById('sosStep1').style.display = 'block';
+}
+function sosConfirmRescue() {
+  const addrDetail = document.getElementById('sosAddrDetail').value.trim();
+  const addr = addrDetail ? '成都市武侯区天府大道中段 ' + addrDetail : '成都市武侯区天府大道中段';
+  const patientPhone = document.getElementById('sosPatientPhone').value.trim();
+  const modeNames = { self: '为自己', family: '为亲友', other: '为他人' };
+  closeSOSPanel();
+  // 所有模式统一流程：直接进入救援进行中页面
+  setTimeout(() => goRescuing(modeNames[sosSelectedMode] || '', patientPhone), 200);
+}
+function startOtherRescue() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-other-rescue').classList.add('active');
+}
+function confirmOtherRescue() {
+  const phone = document.getElementById('otherPhone').value.trim();
+  if (!phone) { toast('请输入伤者手机号码'); return; }
+  setTimeout(() => goRescuing('为他人'), 200);
+}
+// Close SOS panel on overlay click
+document.addEventListener('click', function(e) {
+  if (e.target.id === 'sosPanel') closeSOSPanel();
+});
+
+// ===== V4: RESCUING PAGE =====
+function goRescuing(mode, patientPhone) {
+  const subtitle = patientPhone
+    ? mode + '呼救 · 伤者电话 ' + patientPhone + ' · 救护车赶往现场'
+    : mode + '呼救 · 任务已派发 · 救护车赶往现场';
+  document.getElementById('rescuingMode').textContent = subtitle;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-rescuing').classList.add('active');
+  // simulate ETA countdown
+  let eta = 5;
+  const etaEl = document.querySelector('.rescuing-map__eta-num');
+  if (etaEl) {
+    const timer = setInterval(() => {
+      eta--;
+      if (eta <= 0) { clearInterval(timer); etaEl.textContent = '到达'; return; }
+      etaEl.textContent = eta;
+    }, 15000); // 15s per simulated minute
+  }
+}
+function enterRescueChat() {
+  // Find the rescue chat and open it
+  activeChatId = 'chat_001';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-chat-detail').classList.add('active');
+  document.getElementById('chatDetail').classList.add('open');
+  renderChatMessages();
+}
+
+// ===== V4: INCOMING CALL =====
+function simulateIncomingCall() {
+  document.getElementById('callOverlay').classList.add('show');
+}
+function declineCall() {
+  document.getElementById('callOverlay').classList.remove('show');
+  toast('已拒绝视频通话\n可通过群聊文字沟通');
+}
+function acceptCall() {
+  document.getElementById('callOverlay').classList.remove('show');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-call-active').classList.add('active');
+  startCallTimer();
+}
+let callSeconds = 0;
+let callTimerInterval = null;
+function startCallTimer() {
+  callSeconds = 0;
+  const el = document.getElementById('callTimer');
+  if (!el) return;
+  clearInterval(callTimerInterval);
+  callTimerInterval = setInterval(() => {
+    callSeconds++;
+    const m = Math.floor(callSeconds / 60).toString().padStart(2, '0');
+    const s = (callSeconds % 60).toString().padStart(2, '0');
+    el.textContent = m + ':' + s;
+  }, 1000);
+}
+function endCall() {
+  clearInterval(callTimerInterval);
+  callSeconds = 0;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-rescuing').classList.add('active');
+  toast('通话已结束 · 通话记录已留存');
+}
+
+// ===== V4: SMS LANDING (手机拨打120后通过短信链接进入) =====
+function smsEnterChat() {
+  activeChatId = 'chat_001';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-chat-detail').classList.add('active');
+  document.getElementById('chatDetail').classList.add('open');
+  renderChatMessages();
+  toast('💬 已进入沟通群聊\n可与成都市第一人民医院急救中心实时沟通');
+}
+function smsQuickInfo() {
+  toast('📝 快速补充伤情\n可上传伤情照片或文字描述\n帮助医护提前准备');
+}
+function selectOtherGender(btn) {
+  document.querySelectorAll('#otherGender .quick-select-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function selectOtherAge(btn) {
+  document.querySelectorAll('#otherAge .quick-select-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== V4: FAMILY PROFILE =====
+const familyMembers = [
+  { name:'张大伟', relation:'父亲', age:62, bloodType:'B', conditions:'高血压、冠心病', allergy:'青霉素', address:'成都市锦江区红星路二段126号', color:'#2563EB' },
+  { name:'李芳', relation:'配偶', age:32, bloodType:'O', conditions:'无', allergy:'海鲜类', address:'成都市武侯区天府大道中段688号', color:'#E67E22' },
+  { name:'张晓宇', relation:'子女', age:8, bloodType:'A', conditions:'哮喘', allergy:'花粉', address:'成都市武侯区天府大道中段688号', color:'#1B8553' }
+];
+function renderFamilyList() {
+  const el = document.getElementById('familyList'); if (!el) return;
+  const emptyEl = document.getElementById('familyEmpty');
+  if (familyMembers.length === 0) {
+    if (el) el.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+  } else {
+    if (emptyEl) emptyEl.style.display = 'none';
+    el.innerHTML = familyMembers.map(f => `
+      <div class="family-card">
+        <div class="family-card__avatar" style="background:${f.color};">${f.name.charAt(0)}</div>
+        <div class="family-card__info">
+          <div class="family-card__name">${f.name} <span style="font-size:11px;color:var(--color-text-tertiary);">${f.relation}</span></div>
+          <div class="family-card__meta">${f.age}岁 · ${f.bloodType}型血 · ${f.address}</div>
+          <div class="family-card__meta" style="color:var(--color-warning);">病史: ${f.conditions} | 过敏: ${f.allergy}</div>
+        </div>
+        <button class="family-card__rescue" onclick="startFamilyRescue('${f.name}')">🚨 呼救</button>
+      </div>
+    `).join('');
+  }
+}
+function addFamilyMember() {
+  toast('✚ 添加亲友档案\n姓名、年龄、血型、病史、过敏史\n地址精确至小区/楼栋');
+}
+function startTempFamilyRescue() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-temp-family').classList.add('active');
+}
+function selectTempGender(btn) {
+  document.querySelectorAll('#tempFamGender .quick-select-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function selectTempRelation(btn) {
+  document.querySelectorAll('#tempFamRelation .quick-select-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function confirmTempFamilyRescue() {
+  const name = document.getElementById('tempFamName').value.trim();
+  if (!name) { toast('请输入亲友姓名'); return; }
+  toast('🚨 为' + name + '呼救已发送！\n信息+定位已同步至 120 调度中心\n救护车将尽快到达');
+  setTimeout(() => switchTab('home'), 1500);
+}
+function startFamilyRescue(name) {
+  toast('👨‍👩‍👧 为' + name + '呼救\n已调取亲友档案 + 常住地址\n正在连接 120 调度中心...');
+  setTimeout(() => switchTab('home'), 1500);
+}
+
+// ===== V4: FEEDBACK =====
+function selectFeedbackType(btn) {
+  document.querySelectorAll('#feedbackTypes .feedback-type-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function submitFeedback() {
+  const text = document.getElementById('feedbackText').value.trim();
+  if (!text) { toast('请输入反馈内容'); return; }
+  document.getElementById('feedbackText').value = '';
+  document.getElementById('feedbackCount').textContent = '0/500';
+  toast('✅ 反馈已提交！\n我们会在3个工作日内回复\n感谢您的宝贵意见');
+}
+// Update character counts
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'feedbackText') {
+    document.getElementById('feedbackCount').textContent = e.target.value.length + '/500';
+  }
+  if (e.target.id === 'emergencyText') {
+    document.getElementById('hearingCharCount').textContent = e.target.value.length + '/500';
+  }
+});
+
+// ===== PROFILE EDIT =====
+let profileData = {
+  name: '张三', gender: '男', age: 34, bloodType: 'AB',
+  height: 175, weight: 72,
+  history: ['高血压'], allergy: ['青霉素'],
+  contactName: '李芳', contactRelation: '配偶', contactPhone: '138****6789'
+};
+function selectEditGender(btn, gender) {
+  document.querySelectorAll('#editGender .edit-gender-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function selectEditBlood(btn) {
+  document.querySelectorAll('#editBlood .edit-blood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function stepAge(delta) {
+  const el = document.getElementById('editAge');
+  let v = parseInt(el.value) || 34;
+  v = Math.max(0, Math.min(120, v + delta));
+  el.value = v;
+}
+function saveProfile() {
+  const name = document.getElementById('editName').value.trim() || '张三';
+  const age = parseInt(document.getElementById('editAge').value) || 34;
+  const height = document.getElementById('editHeight').value || '175';
+  const weight = document.getElementById('editWeight').value || '72';
+  const contactName = document.getElementById('editContactName').value.trim() || '李芳';
+  const contactRelation = document.getElementById('editContactRelation').value.trim() || '配偶';
+  const contactPhone = document.getElementById('editContactPhone').value.trim() || '138****6789';
+
+  // Read gender
+  const genderBtns = document.querySelectorAll('#editGender .edit-gender-btn');
+  let gender = '男';
+  genderBtns.forEach(b => { if (b.classList.contains('active')) gender = b.textContent.replace(/[👨👩\s]/g, '').trim(); });
+
+  // Read blood type
+  const bloodBtns = document.querySelectorAll('#editBlood .edit-blood-btn');
+  let bloodType = 'AB';
+  bloodBtns.forEach(b => { if (b.classList.contains('active')) bloodType = b.textContent.trim(); });
+
+  // Read history
+  const historyBtns = document.querySelectorAll('#editHistory .edit-tag');
+  let history = [];
+  historyBtns.forEach(b => { if (b.classList.contains('active') && b.textContent.trim() !== '无') history.push(b.textContent.trim()); });
+  if (history.length === 0) history = ['无'];
+
+  // Read allergy
+  const allergyBtns = document.querySelectorAll('#editAllergy .edit-tag');
+  let allergy = [];
+  allergyBtns.forEach(b => { if (b.classList.contains('active') && b.textContent.trim() !== '无') allergy.push(b.textContent.trim()); });
+  if (allergy.length === 0) allergy = ['无'];
+
+  // Update profile data
+  profileData = { name, gender, age, bloodType, height, weight, history, allergy, contactName, contactRelation, contactPhone };
+
+  // Update profile page display
+  document.querySelector('#page-profile .ph-name').textContent = name;
+  document.querySelector('#page-profile .ph-meta').textContent = gender + ' · ' + age + '岁 · ' + bloodType + '型血';
+  // Update menu items
+  const menuItems = document.querySelectorAll('#page-profile .menu-item');
+  menuItems.forEach(item => {
+    const left = item.querySelector('.menu-item__left span:last-child');
+    if (!left) return;
+    if (left.textContent.includes('病史')) {
+      item.querySelector('.menu-item__right').textContent = history.join('、');
+    }
+    if (left.textContent.includes('过敏')) {
+      item.querySelector('.menu-item__right').textContent = allergy.join('、');
+    }
+    if (left.textContent.includes('身高')) {
+      item.querySelector('.menu-item__right').textContent = height + 'cm / ' + weight + 'kg';
+    }
+  });
+
+  toast('✅ 个人信息已保存');
+  setTimeout(() => switchTab('profile'), 600);
+}
+
+// ===== V4: SHARE =====
+function shareMiniProgram() {
+  toast('📤 分享给朋友\n已生成急救科普卡片+小程序码\n请选择微信好友发送');
+}
+
+// ===== TOAST =====
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// Update init
+document.addEventListener('DOMContentLoaded', function() {
+  renderFamilyList();
+});
+</script>
+</body>
+</html>
